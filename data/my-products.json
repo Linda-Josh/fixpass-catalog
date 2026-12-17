@@ -1,0 +1,34 @@
+{
+  "note": "Your own products and corrections. Each entry needs at least brand and model (or a barcode). Entries here win over Open Icecat. Parts use built-in names (ptMotor, ptCompressor, ptBattery...) or plain text. Delete the two examples when you add real ones.",
+  "products": [
+    {
+      "brand": "Volkswagen",
+      "model": "Golf 8 1.5 eTSI",
+      "name": "Volkswagen Golf 8 1.5 eTSI",
+      "category": "Car",
+      "barcodes": [],
+      "parts": [
+        { "part": "ptCarWhole", "months": 36 },
+        { "part": "ptPowertrain", "months": 60 },
+        { "part": "ptRust", "months": 144 },
+        { "part": "ptPaint", "months": 36 }
+      ],
+      "manuals": [ { "label": "User manual", "url": "https://www.volkswagen.com" } ],
+      "warrantyText": "Example entry – check the importer's warranty in your country.",
+      "verified": false
+    },
+    {
+      "brand": "Bosch",
+      "model": "WGG24400IL",
+      "name": "Bosch Serie 6 washing machine 9 kg",
+      "category": "Washing machine",
+      "barcodes": [],
+      "parts": [
+        { "part": "ptWhole", "months": 24 },
+        { "part": "ptMotor", "months": 120 }
+      ],
+      "manuals": [],
+      "verified": false
+    }
+  ]
+}

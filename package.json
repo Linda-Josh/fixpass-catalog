@@ -1,0 +1,14 @@
+{
+  "name": "fixpass-catalog",
+  "private": true,
+  "type": "module",
+  "description": "FixPass online product catalog, rebuilt every night by GitHub Actions and published with GitHub Pages.",
+  "scripts": {
+    "update": "node scripts/update.mjs",
+    "test": "node test/run-test.mjs"
+  },
+  "dependencies": {
+    "sax": "1.4.1"
+  },
+  "engines": { "node": ">=20" }
+}

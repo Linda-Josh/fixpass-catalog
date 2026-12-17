@@ -1,0 +1,14 @@
+{
+ "app": "FixPass",
+ "updated": "2026-12-16T13:21:47.748Z",
+ "products": 2,
+ "brands": 116,
+ "lastRun": {
+  "icecatChecked": 0,
+  "icecatAdded": 0,
+  "icecatRemoved": 0,
+  "icecatSkipped": 0,
+  "mine": 2,
+  "mineRemoved": 0
+ }
+}

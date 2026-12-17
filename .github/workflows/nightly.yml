@@ -1,0 +1,39 @@
+name: Nightly catalog update
+
+on:
+  schedule:
+    # 00:00 UTC = 02:00 in Israel in winter, 03:00 in summer. GitHub may start it a little late.
+    - cron: "0 0 * * *"
+  workflow_dispatch: {}   # adds a "Run workflow" button so you can run it by hand
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Update the catalog
+        run: node scripts/update.mjs
+        env:
+          ICECAT_USER: ${{ secrets.ICECAT_USER }}
+          ICECAT_PASS: ${{ secrets.ICECAT_PASS }}
+          ICECAT_MAX: "400"
+      - name: Save and publish
+        run: |
+          git config user.name "fixpass-catalog-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs data
+          git commit -m "Nightly catalog update $(date -u +%Y-%m-%d)" || echo "Nothing changed"
+          git push

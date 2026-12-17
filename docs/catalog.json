@@ -1,0 +1,2039 @@
+{
+ "app": "FixPass",
+ "version": 1,
+ "updated": "2026-12-13",
+ "note": "Edit this file to update every FixPass user. Raise 'version' by 1 each time.",
+ "brands": [
+  {
+   "name": "Bosch",
+   "website": "https://www.bosch-home.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Washing machine",
+    "Dishwasher",
+    "Refrigerator",
+    "Oven / cooktop",
+    "Dryer",
+    "Vacuum cleaner",
+    "Power tool",
+    "Small kitchen appliance"
+   ],
+   "aliases": [
+    "בוש",
+    "бош",
+    "بوش"
+   ],
+   "contacts": {
+    "IL": {
+     "email": "",
+     "phone": "",
+     "website": ""
+    }
+   }
+  },
+  {
+   "name": "Siemens",
+   "website": "https://siemens-home.bsh-group.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Washing machine",
+    "Dishwasher",
+    "Refrigerator",
+    "Oven / cooktop",
+    "Dryer"
+   ],
+   "aliases": [
+    "סימנס",
+    "сименс",
+    "سيمنس"
+   ]
+  },
+  {
+   "name": "Samsung",
+   "website": "https://www.samsung.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Television",
+    "Smartphone",
+    "Washing machine",
+    "Refrigerator",
+    "Tablet",
+    "Air conditioner",
+    "Smartwatch",
+    "Headphones / audio",
+    "Microwave"
+   ],
+   "aliases": [
+    "סמסונג",
+    "самсунг",
+    "سامسونج"
+   ]
+  },
+  {
+   "name": "LG",
+   "website": "https://www.lg.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Television",
+    "Washing machine",
+    "Refrigerator",
+    "Air conditioner",
+    "Dryer",
+    "Microwave"
+   ],
+   "aliases": [
+    "אל ג'י",
+    "элджи",
+    "ال جي"
+   ]
+  },
+  {
+   "name": "Electrolux",
+   "website": "https://www.electrolux.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Washing machine",
+    "Dishwasher",
+    "Refrigerator",
+    "Oven / cooktop",
+    "Dryer",
+    "Vacuum cleaner"
+   ],
+   "aliases": [
+    "אלקטרולוקס",
+    "электролюкс",
+    "إلكترولوكس"
+   ]
+  },
+  {
+   "name": "AEG",
+   "website": "https://www.aeg.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Washing machine",
+    "Dishwasher",
+    "Oven / cooktop",
+    "Dryer"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Miele",
+   "website": "https://www.miele.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Washing machine",
+    "Dishwasher",
+    "Oven / cooktop",
+    "Dryer",
+    "Vacuum cleaner",
+    "Coffee machine"
+   ],
+   "aliases": [
+    "מילה",
+    "миле",
+    "ميلي"
+   ]
+  },
+  {
+   "name": "Whirlpool",
+   "website": "https://www.whirlpool.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Washing machine",
+    "Refrigerator",
+    "Dishwasher",
+    "Microwave"
+   ],
+   "aliases": [
+    "ווירלפול",
+    "вирпул",
+    "ويرلبول"
+   ]
+  },
+  {
+   "name": "Beko",
+   "website": "https://www.beko.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Washing machine",
+    "Refrigerator",
+    "Dishwasher",
+    "Dryer"
+   ],
+   "aliases": [
+    "בקו",
+    "беко",
+    "بيكو"
+   ]
+  },
+  {
+   "name": "Haier",
+   "website": "https://www.haier.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Washing machine",
+    "Refrigerator",
+    "Air conditioner",
+    "Freezer"
+   ],
+   "aliases": [
+    "האייר",
+    "хайер",
+    "هاير"
+   ]
+  },
+  {
+   "name": "Gorenje",
+   "website": "https://www.gorenje.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Washing machine",
+    "Refrigerator",
+    "Oven / cooktop",
+    "Dryer"
+   ],
+   "aliases": [
+    "גורניה",
+    "горенье"
+   ]
+  },
+  {
+   "name": "Smeg",
+   "website": "https://www.smeg.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Refrigerator",
+    "Oven / cooktop",
+    "Small kitchen appliance",
+    "Coffee machine"
+   ],
+   "aliases": [
+    "סמג",
+    "смег"
+   ]
+  },
+  {
+   "name": "Hisense",
+   "website": "https://www.hisense.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Television",
+    "Refrigerator",
+    "Air conditioner"
+   ],
+   "aliases": [
+    "הייסנס",
+    "хайсенс",
+    "هايسنس"
+   ]
+  },
+  {
+   "name": "TCL",
+   "website": "https://www.tcl.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Television",
+    "Smartphone",
+    "Air conditioner"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Philips",
+   "website": "https://www.philips.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Television",
+    "Small kitchen appliance",
+    "Coffee machine",
+    "Headphones / audio",
+    "Vacuum cleaner"
+   ],
+   "aliases": [
+    "פיליפס",
+    "филипс",
+    "فيليبس"
+   ]
+  },
+  {
+   "name": "Sony",
+   "website": "https://www.sony.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Television",
+    "Game console",
+    "Headphones / audio",
+    "Camera",
+    "Smartphone"
+   ],
+   "aliases": [
+    "סוני",
+    "сони",
+    "سوني",
+    "playstation"
+   ]
+  },
+  {
+   "name": "Panasonic",
+   "website": "https://www.panasonic.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Television",
+    "Camera",
+    "Microwave",
+    "Air conditioner"
+   ],
+   "aliases": [
+    "פנסוניק",
+    "панасоник",
+    "باناسونيك"
+   ]
+  },
+  {
+   "name": "Sharp",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Television",
+    "Microwave",
+    "Air conditioner"
+   ],
+   "aliases": [
+    "שארפ",
+    "шарп"
+   ]
+  },
+  {
+   "name": "Toshiba",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Television",
+    "Laptop / computer",
+    "Air conditioner"
+   ],
+   "aliases": [
+    "טושיבה",
+    "тошиба"
+   ]
+  },
+  {
+   "name": "Apple",
+   "website": "https://www.apple.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Smartphone",
+    "Laptop / computer",
+    "Tablet",
+    "Smartwatch",
+    "Headphones / audio"
+   ],
+   "aliases": [
+    "אפל",
+    "эппл",
+    "ابل",
+    "iphone",
+    "ipad",
+    "macbook"
+   ]
+  },
+  {
+   "name": "Xiaomi",
+   "website": "https://www.mi.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Smartphone",
+    "Television",
+    "Vacuum cleaner",
+    "Electric bike / bicycle",
+    "Smartwatch",
+    "Tablet"
+   ],
+   "aliases": [
+    "שיאומי",
+    "сяоми",
+    "شاومي"
+   ]
+  },
+  {
+   "name": "Huawei",
+   "website": "https://www.huawei.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Smartphone",
+    "Laptop / computer",
+    "Tablet",
+    "Smartwatch"
+   ],
+   "aliases": [
+    "וואווי",
+    "хуавей",
+    "هواوي"
+   ]
+  },
+  {
+   "name": "Google",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Smartphone"
+   ],
+   "aliases": [
+    "pixel",
+    "גוגל"
+   ]
+  },
+  {
+   "name": "OnePlus",
+   "website": "https://www.oneplus.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Smartphone"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Oppo",
+   "website": "https://www.oppo.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Smartphone"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Motorola",
+   "website": "https://www.motorola.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Smartphone"
+   ],
+   "aliases": [
+    "מוטורולה",
+    "моторола"
+   ]
+  },
+  {
+   "name": "Nokia",
+   "website": "https://www.nokia.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Smartphone"
+   ],
+   "aliases": [
+    "נוקיה",
+    "нокиа"
+   ]
+  },
+  {
+   "name": "Lenovo",
+   "website": "https://www.lenovo.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Laptop / computer",
+    "Tablet"
+   ],
+   "aliases": [
+    "לנובו",
+    "леново",
+    "لينوفو"
+   ]
+  },
+  {
+   "name": "HP",
+   "website": "https://www.hp.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Laptop / computer",
+    "Printer"
+   ],
+   "aliases": [
+    "hewlett packard"
+   ]
+  },
+  {
+   "name": "Dell",
+   "website": "https://www.dell.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Laptop / computer"
+   ],
+   "aliases": [
+    "דל",
+    "делл"
+   ]
+  },
+  {
+   "name": "Asus",
+   "website": "https://www.asus.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Laptop / computer",
+    "Smartphone"
+   ],
+   "aliases": [
+    "אסוס",
+    "асус"
+   ]
+  },
+  {
+   "name": "Acer",
+   "website": "https://www.acer.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Laptop / computer"
+   ],
+   "aliases": [
+    "אייסר",
+    "асер"
+   ]
+  },
+  {
+   "name": "MSI",
+   "website": "https://www.msi.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Laptop / computer"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Microsoft",
+   "website": "https://www.microsoft.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Game console",
+    "Laptop / computer",
+    "Tablet"
+   ],
+   "aliases": [
+    "מיקרוסופט",
+    "майкрософт",
+    "xbox",
+    "surface"
+   ]
+  },
+  {
+   "name": "Nintendo",
+   "website": "https://www.nintendo.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Game console"
+   ],
+   "aliases": [
+    "נינטנדו",
+    "нинтендо"
+   ]
+  },
+  {
+   "name": "Canon",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Camera",
+    "Printer"
+   ],
+   "aliases": [
+    "קנון",
+    "кэнон",
+    "كانون"
+   ]
+  },
+  {
+   "name": "Nikon",
+   "website": "https://www.nikon.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Camera"
+   ],
+   "aliases": [
+    "ניקון",
+    "никон"
+   ]
+  },
+  {
+   "name": "Epson",
+   "website": "https://www.epson.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Printer"
+   ],
+   "aliases": [
+    "אפסון",
+    "эпсон"
+   ]
+  },
+  {
+   "name": "Brother",
+   "website": "https://www.brother.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Printer"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "JBL",
+   "website": "https://www.jbl.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Headphones / audio"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Bose",
+   "website": "https://www.bose.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Headphones / audio"
+   ],
+   "aliases": [
+    "בוז",
+    "боуз"
+   ]
+  },
+  {
+   "name": "Sennheiser",
+   "website": "https://www.sennheiser.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Headphones / audio"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Garmin",
+   "website": "https://www.garmin.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Smartwatch"
+   ],
+   "aliases": [
+    "גרמין",
+    "гармин"
+   ]
+  },
+  {
+   "name": "Dyson",
+   "website": "https://www.dyson.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Vacuum cleaner",
+    "Small kitchen appliance"
+   ],
+   "aliases": [
+    "דייסון",
+    "дайсон",
+    "دايسون"
+   ]
+  },
+  {
+   "name": "iRobot",
+   "website": "https://www.irobot.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Vacuum cleaner"
+   ],
+   "aliases": [
+    "roomba"
+   ]
+  },
+  {
+   "name": "Roborock",
+   "website": "https://www.roborock.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Vacuum cleaner"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Tefal",
+   "website": "https://www.tefal.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Small kitchen appliance",
+    "Coffee machine",
+    "Vacuum cleaner"
+   ],
+   "aliases": [
+    "טפאל",
+    "тефаль",
+    "تيفال"
+   ]
+  },
+  {
+   "name": "De'Longhi",
+   "website": "https://www.delonghi.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Coffee machine",
+    "Small kitchen appliance",
+    "Air conditioner"
+   ],
+   "aliases": [
+    "דלונגי",
+    "делонги",
+    "ديلونجي"
+   ]
+  },
+  {
+   "name": "Nespresso",
+   "website": "https://www.nespresso.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Coffee machine"
+   ],
+   "aliases": [
+    "נספרסו",
+    "неспрессо"
+   ]
+  },
+  {
+   "name": "Kenwood",
+   "website": "https://www.kenwoodworld.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Small kitchen appliance"
+   ],
+   "aliases": [
+    "קנווד",
+    "кенвуд"
+   ]
+  },
+  {
+   "name": "KitchenAid",
+   "website": "https://www.kitchenaid.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Small kitchen appliance"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Breville",
+   "website": "https://www.breville.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Coffee machine",
+    "Small kitchen appliance"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Ninja",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Small kitchen appliance"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Braun",
+   "website": "https://www.braun.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Small kitchen appliance"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Makita",
+   "website": "https://www.makita.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Power tool",
+    "Garden equipment"
+   ],
+   "aliases": [
+    "מקיטה",
+    "макита"
+   ]
+  },
+  {
+   "name": "DeWalt",
+   "website": "https://www.dewalt.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Power tool"
+   ],
+   "aliases": [
+    "דיוולט",
+    "девольт"
+   ]
+  },
+  {
+   "name": "Milwaukee",
+   "website": "https://www.milwaukeetool.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Power tool"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Black+Decker",
+   "website": "https://www.blackanddecker.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Power tool",
+    "Garden equipment",
+    "Small kitchen appliance"
+   ],
+   "aliases": [
+    "black and decker"
+   ]
+  },
+  {
+   "name": "Ryobi",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Power tool",
+    "Garden equipment"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Einhell",
+   "website": "https://www.einhell.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Power tool",
+    "Garden equipment"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Husqvarna",
+   "website": "https://www.husqvarna.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Garden equipment"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Stihl",
+   "website": "https://www.stihl.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Garden equipment"
+   ],
+   "aliases": [
+    "שטיל",
+    "штиль"
+   ]
+  },
+  {
+   "name": "Electra",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Air conditioner",
+    "Washing machine",
+    "Refrigerator",
+    "Television"
+   ],
+   "aliases": [
+    "אלקטרה"
+   ]
+  },
+  {
+   "name": "Tadiran",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Air conditioner"
+   ],
+   "aliases": [
+    "תדיראן"
+   ]
+  },
+  {
+   "name": "Tornado",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Air conditioner"
+   ],
+   "aliases": [
+    "טורנדו"
+   ]
+  },
+  {
+   "name": "Daikin",
+   "website": "https://www.daikin.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Air conditioner"
+   ],
+   "aliases": [
+    "דייקין",
+    "дайкин"
+   ]
+  },
+  {
+   "name": "Mitsubishi Electric",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Air conditioner",
+    "Television"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Gree",
+   "website": "https://www.gree.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Air conditioner"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "IKEA",
+   "website": "https://www.ikea.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Furniture",
+    "Mattress"
+   ],
+   "aliases": [
+    "איקאה",
+    "икеа",
+    "ايكيا"
+   ]
+  },
+  {
+   "name": "Tempur",
+   "website": "https://www.tempur.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Mattress"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "SolarEdge",
+   "website": "https://www.solaredge.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Solar / inverter"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Ariston",
+   "website": "https://www.ariston.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Water heater / boiler"
+   ],
+   "aliases": [
+    "אריסטון",
+    "аристон"
+   ]
+  },
+  {
+   "name": "Chromagen",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Water heater / boiler"
+   ],
+   "aliases": [
+    "כרומגן"
+   ]
+  },
+  {
+   "name": "Volkswagen",
+   "website": "https://www.volkswagen.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "פולקסווגן",
+    "פולקסוואגן",
+    "фольксваген",
+    "فولكس فاجن",
+    "vw"
+   ]
+  },
+  {
+   "name": "Toyota",
+   "website": "https://www.toyota.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "טויוטה",
+    "тойота",
+    "تويوتا"
+   ]
+  },
+  {
+   "name": "Hyundai",
+   "website": "https://www.hyundai.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "יונדאי",
+    "хендай",
+    "хёндэ",
+    "هيونداي"
+   ]
+  },
+  {
+   "name": "Kia",
+   "website": "https://www.kia.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "קיה",
+    "киа",
+    "كيا"
+   ]
+  },
+  {
+   "name": "Mazda",
+   "website": "https://www.mazda.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "מאזדה",
+    "мазда",
+    "مازدا"
+   ]
+  },
+  {
+   "name": "Skoda",
+   "website": "https://www.skoda-auto.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "סקודה",
+    "шкода",
+    "سكودا"
+   ]
+  },
+  {
+   "name": "SEAT",
+   "website": "https://www.seat.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "סיאט",
+    "сеат"
+   ]
+  },
+  {
+   "name": "Cupra",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Audi",
+   "website": "https://www.audi.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "אאודי",
+    "ауди",
+    "أودي"
+   ]
+  },
+  {
+   "name": "BMW",
+   "website": "https://www.bmw.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car",
+    "Motorcycle / scooter"
+   ],
+   "aliases": [
+    "ב.מ.וו",
+    "במוו",
+    "бмв",
+    "بي ام دبليو"
+   ]
+  },
+  {
+   "name": "Mercedes-Benz",
+   "website": "https://www.mercedes-benz.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "מרצדס",
+    "мерседес",
+    "مرسيدس",
+    "mercedes"
+   ]
+  },
+  {
+   "name": "Honda",
+   "website": "https://www.honda.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car",
+    "Motorcycle / scooter",
+    "Garden equipment"
+   ],
+   "aliases": [
+    "הונדה",
+    "хонда",
+    "هوندا"
+   ]
+  },
+  {
+   "name": "Nissan",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "ניסאן",
+    "ниссан",
+    "نيسان"
+   ]
+  },
+  {
+   "name": "Mitsubishi Motors",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "מיצובישי",
+    "мицубиси",
+    "ميتسوبيشي",
+    "mitsubishi"
+   ]
+  },
+  {
+   "name": "Suzuki",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car",
+    "Motorcycle / scooter"
+   ],
+   "aliases": [
+    "סוזוקי",
+    "сузуки",
+    "سوزوكي"
+   ]
+  },
+  {
+   "name": "Subaru",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "סובארו",
+    "субару"
+   ]
+  },
+  {
+   "name": "Ford",
+   "website": "https://www.ford.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "פורד",
+    "форд",
+    "فورد"
+   ]
+  },
+  {
+   "name": "Chevrolet",
+   "website": "https://www.chevrolet.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "שברולט",
+    "шевроле",
+    "شيفروليه"
+   ]
+  },
+  {
+   "name": "Renault",
+   "website": "https://www.renault.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "רנו",
+    "рено",
+    "رينو"
+   ]
+  },
+  {
+   "name": "Peugeot",
+   "website": "https://www.peugeot.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car",
+    "Motorcycle / scooter"
+   ],
+   "aliases": [
+    "פיג'ו",
+    "פיז'ו",
+    "пежо",
+    "بيجو"
+   ]
+  },
+  {
+   "name": "Citroën",
+   "website": "https://www.citroen.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "סיטרואן",
+    "ситроен",
+    "ستروين"
+   ]
+  },
+  {
+   "name": "Opel",
+   "website": "https://www.opel.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "אופל",
+    "опель",
+    "أوبل"
+   ]
+  },
+  {
+   "name": "Fiat",
+   "website": "https://www.fiat.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "פיאט",
+    "фиат",
+    "فيات"
+   ]
+  },
+  {
+   "name": "Volvo",
+   "website": "https://www.volvocars.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "וולוו",
+    "вольво",
+    "فولفو"
+   ]
+  },
+  {
+   "name": "Tesla",
+   "website": "https://www.tesla.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car",
+    "Solar / inverter"
+   ],
+   "aliases": [
+    "טסלה",
+    "тесла",
+    "تسلا"
+   ]
+  },
+  {
+   "name": "BYD",
+   "website": "https://www.byd.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Geely",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "ג'ילי",
+    "джили"
+   ]
+  },
+  {
+   "name": "Chery",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "צ'רי",
+    "чери"
+   ]
+  },
+  {
+   "name": "MG",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Lexus",
+   "website": "https://www.lexus.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "לקסוס",
+    "лексус",
+    "لكزس"
+   ]
+  },
+  {
+   "name": "Porsche",
+   "website": "https://www.porsche.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "פורשה",
+    "порше",
+    "بورش"
+   ]
+  },
+  {
+   "name": "Jeep",
+   "website": "https://www.jeep.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "ג'יפ",
+    "джип",
+    "جيب"
+   ]
+  },
+  {
+   "name": "Dacia",
+   "website": "https://www.dacia.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "דאצ'יה",
+    "дачия"
+   ]
+  },
+  {
+   "name": "Land Rover",
+   "website": "https://www.landrover.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "לנד רובר",
+    "ленд ровер"
+   ]
+  },
+  {
+   "name": "Jaguar",
+   "website": "https://www.jaguar.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Car"
+   ],
+   "aliases": [
+    "יגואר",
+    "ягуар"
+   ]
+  },
+  {
+   "name": "Yamaha",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Motorcycle / scooter"
+   ],
+   "aliases": [
+    "ימאהה",
+    "ямаха",
+    "ياماها"
+   ]
+  },
+  {
+   "name": "Piaggio",
+   "website": "https://www.piaggio.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Motorcycle / scooter"
+   ],
+   "aliases": [
+    "vespa",
+    "פיאג'ו",
+    "веспа"
+   ]
+  },
+  {
+   "name": "Harley-Davidson",
+   "website": "https://www.harley-davidson.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Motorcycle / scooter"
+   ],
+   "aliases": [
+    "הארלי",
+    "харлей"
+   ]
+  },
+  {
+   "name": "KTM",
+   "website": "https://www.ktm.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Motorcycle / scooter"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Ducati",
+   "website": "https://www.ducati.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Motorcycle / scooter"
+   ],
+   "aliases": [
+    "דוקאטי",
+    "дукати"
+   ]
+  },
+  {
+   "name": "Segway-Ninebot",
+   "website": "https://www.segway.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Electric bike / bicycle",
+    "Motorcycle / scooter"
+   ],
+   "aliases": [
+    "segway",
+    "ninebot",
+    "סגוויי"
+   ]
+  },
+  {
+   "name": "Giant",
+   "website": "",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Electric bike / bicycle"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "Trek",
+   "website": "https://www.trekbikes.com",
+   "email": "",
+   "phone": "",
+   "sells": [
+    "Electric bike / bicycle"
+   ],
+   "aliases": []
+  }
+ ],
+ "templates": {
+  "Washing machine": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptMotor",
+    "months": 120
+   },
+   {
+    "part": "ptDrum",
+    "months": 60
+   },
+   {
+    "part": "ptBoard",
+    "months": 24
+   }
+  ],
+  "Dryer": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptMotor",
+    "months": 120
+   },
+   {
+    "part": "ptHeatPump",
+    "months": 60
+   }
+  ],
+  "Dishwasher": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptTub",
+    "months": 120
+   },
+   {
+    "part": "ptPump",
+    "months": 24
+   }
+  ],
+  "Refrigerator": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptCompressor",
+    "months": 120
+   },
+   {
+    "part": "ptElectronics",
+    "months": 24
+   }
+  ],
+  "Freezer": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptCompressor",
+    "months": 120
+   }
+  ],
+  "Oven / cooktop": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptHeating",
+    "months": 24
+   },
+   {
+    "part": "ptGlass",
+    "months": 12
+   }
+  ],
+  "Microwave": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptMagnetron",
+    "months": 60
+   }
+  ],
+  "Air conditioner": [
+   {
+    "part": "ptWhole",
+    "months": 36
+   },
+   {
+    "part": "ptCompressor",
+    "months": 60
+   }
+  ],
+  "Vacuum cleaner": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptMotor",
+    "months": 60
+   },
+   {
+    "part": "ptBattery",
+    "months": 12
+   }
+  ],
+  "Coffee machine": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptPump",
+    "months": 24
+   },
+   {
+    "part": "ptGrinder",
+    "months": 24
+   }
+  ],
+  "Small kitchen appliance": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptMotor",
+    "months": 24
+   }
+  ],
+  "Water heater / boiler": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptTank",
+    "months": 60
+   },
+   {
+    "part": "ptElement",
+    "months": 12
+   }
+  ],
+  "Television": [
+   {
+    "part": "ptDevice",
+    "months": 24
+   },
+   {
+    "part": "ptPanel",
+    "months": 24
+   },
+   {
+    "part": "ptRemote",
+    "months": 6
+   }
+  ],
+  "Smartphone": [
+   {
+    "part": "ptDevice",
+    "months": 12
+   },
+   {
+    "part": "ptBattery",
+    "months": 12
+   },
+   {
+    "part": "ptScreen",
+    "months": 12
+   }
+  ],
+  "Laptop / computer": [
+   {
+    "part": "ptDevice",
+    "months": 12
+   },
+   {
+    "part": "ptBattery",
+    "months": 12
+   },
+   {
+    "part": "ptScreen",
+    "months": 12
+   },
+   {
+    "part": "ptCharger",
+    "months": 12
+   }
+  ],
+  "Tablet": [
+   {
+    "part": "ptDevice",
+    "months": 12
+   },
+   {
+    "part": "ptBattery",
+    "months": 12
+   }
+  ],
+  "Headphones / audio": [
+   {
+    "part": "ptDevice",
+    "months": 12
+   },
+   {
+    "part": "ptBattery",
+    "months": 12
+   }
+  ],
+  "Camera": [
+   {
+    "part": "ptBody",
+    "months": 24
+   },
+   {
+    "part": "ptLens",
+    "months": 24
+   },
+   {
+    "part": "ptBattery",
+    "months": 12
+   }
+  ],
+  "Game console": [
+   {
+    "part": "ptDevice",
+    "months": 12
+   },
+   {
+    "part": "ptControllers",
+    "months": 6
+   }
+  ],
+  "Smartwatch": [
+   {
+    "part": "ptDevice",
+    "months": 12
+   },
+   {
+    "part": "ptBattery",
+    "months": 12
+   },
+   {
+    "part": "ptStrap",
+    "months": 6
+   }
+  ],
+  "Printer": [
+   {
+    "part": "ptDevice",
+    "months": 12
+   },
+   {
+    "part": "ptPrintHead",
+    "months": 12
+   }
+  ],
+  "TV / electronics": [
+   {
+    "part": "ptDevice",
+    "months": 24
+   },
+   {
+    "part": "ptBattery",
+    "months": 12
+   }
+  ],
+  "Car": [
+   {
+    "part": "ptCarWhole",
+    "months": 36
+   },
+   {
+    "part": "ptPowertrain",
+    "months": 60
+   },
+   {
+    "part": "ptRust",
+    "months": 144
+   },
+   {
+    "part": "ptPaint",
+    "months": 36
+   },
+   {
+    "part": "ptEvBattery",
+    "months": 96
+   }
+  ],
+  "Motorcycle / scooter": [
+   {
+    "part": "ptVehicle",
+    "months": 24
+   },
+   {
+    "part": "ptEngine",
+    "months": 24
+   },
+   {
+    "part": "ptBattery",
+    "months": 12
+   }
+  ],
+  "Electric bike / bicycle": [
+   {
+    "part": "ptFrame",
+    "months": 60
+   },
+   {
+    "part": "ptMotor",
+    "months": 24
+   },
+   {
+    "part": "ptBattery",
+    "months": 24
+   }
+  ],
+  "Power tool": [
+   {
+    "part": "ptTool",
+    "months": 24
+   },
+   {
+    "part": "ptBattery",
+    "months": 24
+   },
+   {
+    "part": "ptCharger",
+    "months": 12
+   }
+  ],
+  "Garden equipment": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptEngine",
+    "months": 24
+   },
+   {
+    "part": "ptBattery",
+    "months": 24
+   }
+  ],
+  "Furniture": [
+   {
+    "part": "ptFrame",
+    "months": 60
+   },
+   {
+    "part": "ptUpholstery",
+    "months": 24
+   },
+   {
+    "part": "ptMechanism",
+    "months": 24
+   }
+  ],
+  "Mattress": [
+   {
+    "part": "ptStructure",
+    "months": 120
+   },
+   {
+    "part": "ptSprings",
+    "months": 120
+   },
+   {
+    "part": "ptCover",
+    "months": 24
+   }
+  ],
+  "Solar / inverter": [
+   {
+    "part": "ptPanels",
+    "months": 300
+   },
+   {
+    "part": "ptInverter",
+    "months": 120
+   },
+   {
+    "part": "ptInstall",
+    "months": 60
+   }
+  ],
+  "Other": [
+   {
+    "part": "ptProduct",
+    "months": 24
+   }
+  ]
+ },
+ "brandTemplates": {
+  "Bosch|Washing machine": [
+   {
+    "part": "ptWhole",
+    "months": 24
+   },
+   {
+    "part": "ptMotor",
+    "months": 120
+   },
+   {
+    "part": "ptDrum",
+    "months": 60
+   },
+   {
+    "part": "ptBoard",
+    "months": 24
+   }
+  ]
+ },
+ "keywords": {}
+}
