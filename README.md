@@ -14,6 +14,7 @@ It is **free**: GitHub Actions and GitHub Pages cost nothing for a public reposi
 | `docs/products/` | The product catalog, written by the robot. Don't edit these files by hand |
 | `docs/meta.json` | Date of the last update and how many products there are |
 | `docs/index.html` | Your privacy policy page (also the app's support page) |
+| `docs/app/` | FixPass as a home-screen app for iPhone and Android: open https://linda-josh.github.io/fixpass-catalog/app/ in Safari → Share → Add to Home Screen |
 | `data/my-products.json` | **Your own products and corrections.** Anything here wins over the automatic data |
 | `scripts/update.mjs` | The robot |
 | `.github/workflows/nightly.yml` | Tells GitHub to run the robot every night at about 02:00 Israel time |

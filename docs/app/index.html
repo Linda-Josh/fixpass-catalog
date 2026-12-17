@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FixPass">
+<meta name="theme-color" content="#0f6b5c">
+
+<title>FixPass</title>
+<meta name="claude:search" content="FixPass, a phone app that tracks the warranty of everything you buy, part by part, with reminders, documents, barcode scanning and free replacement requests. A green coverage ring and cards with category icons show what is still covered. Works in English, Hebrew, Arabic and Russian, and learns your spellings and warranty periods.">
+<style>
+/* Layout idea: a service ledger. Top bar with tabs, summary strip, product cards where each part is a coverage bar ending at its expiry date. */
+:root{--g0:#0f6b5c;--g0b:#dcefe9;--g1:#4a55c9;--g1b:#e4e6fb;--g2:#b5650b;--g2b:#fbecd6;--g3:#b83a63;--g3b:#f8e0e8;--bg:#f3f4f1;--surface:#ffffff;--ink:#16201f;--muted:#5d6966;--line:#d9ddd8;--accent:#0f6b5c;--accent-ink:#ffffff;--soft:#e4efe9;--ok:#1d7a3e;--warn:#b26a00;--bad:#b3261e;--okbg:#e2f3e7;--warnbg:#fbefd9;--badbg:#f9e1df;--display:-apple-system,"SF Pro Display","Segoe UI",Roboto,"Noto Sans Hebrew","Noto Sans Arabic",sans-serif;--body:-apple-system,"SF Pro Text","Segoe UI",Roboto,"Noto Sans Hebrew","Noto Sans Arabic",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,"Roboto Mono",monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g0:#4fc2a8;--g0b:#18332e;--g1:#9aa3ff;--g1b:#23264a;--g2:#f0b04a;--g2b:#3a2a10;--g3:#ff8fb1;--g3b:#3d1b27;--bg:#111716;--surface:#1a2221;--ink:#e6ece9;--muted:#9aa8a4;--line:#2d3836;--accent:#4fc2a8;--accent-ink:#06201b;--soft:#1f3330;--ok:#6fd38f;--warn:#f0b04a;--bad:#ff8a80;--okbg:#173022;--warnbg:#36290f;--badbg:#3a1a18;color-scheme:dark}}
+:root[data-theme="dark"]{--g0:#4fc2a8;--g0b:#18332e;--g1:#9aa3ff;--g1b:#23264a;--g2:#f0b04a;--g2b:#3a2a10;--g3:#ff8fb1;--g3b:#3d1b27;--bg:#111716;--surface:#1a2221;--ink:#e6ece9;--muted:#9aa8a4;--line:#2d3836;--accent:#4fc2a8;--accent-ink:#06201b;--soft:#1f3330;--ok:#6fd38f;--warn:#f0b04a;--bad:#ff8a80;--okbg:#173022;--warnbg:#36290f;--badbg:#3a1a18;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;unicode-bidi:plaintext}.muted{color:var(--muted)}.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px 16px;padding:14px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+.brand h1{font-size:22px}.logo{width:30px;height:30px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:7px 12px;border-radius:7px;text-decoration:none;color:var(--muted);font-weight:500}
+nav a[aria-current="page"]{background:var(--soft);color:var(--accent)}
+nav a .n{font-family:var(--mono);font-size:12px;margin-inline-start:4px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500;transition:transform .12s ease,background .15s ease}
+.btn:active,.att:active,.card:active{transform:scale(.97)}
+.btn.primary{box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.small{padding:4px 10px;font-size:13px}.btn.danger{color:var(--bad)}
+#saveState{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.lang{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:0 4px 0 8px;background:var(--surface)}
+.lang select{border:0;background:transparent;padding:7px 4px;cursor:pointer}
+.ico{vertical-align:-2px;margin-inline-end:4px}
+.iconbtn{padding:7px 9px;line-height:0}
+#toast{position:fixed;inset-inline:0;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:calc(100% - 32px);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transform:translateY(16px) scale(.96);pointer-events:none;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1)}
+#toast.on{opacity:1;transform:none}
+nav a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-inline-end:6px}
+dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+header{padding-top:env(safe-area-inset-top)}
+html{-webkit-text-size-adjust:100%}body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+@media (max-width:700px){
+  .top{gap:8px;padding:10px 0}.brand h1{font-size:20px}#saveState{display:none}
+  #scanBtn span,#addProductBtn .lbl{display:none}#scanBtn .ico{margin:0}
+  nav{position:fixed;inset-inline:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;flex-wrap:nowrap}
+  nav a{flex:1;text-align:center;font-size:11.5px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+  nav a svg{margin:0;width:22px;height:22px}
+  nav a .n{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:0 5px;font-size:10px;line-height:16px;margin:0}
+  nav a .n:empty{display:none}
+  #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+  body main.wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+}
+</style>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+      <h1>FixPass</h1><button type="button" class="plusbadge" id="plusBadge" hidden>PLUS</button>
+      <span id="saveState"></span>
+    </div>
+    <nav aria-label="Sections">
+      <a href="#products" data-tab="products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg><span data-i18n="tabProducts">Products</span><span class="n" id="nProducts"></span></a>
+      <a href="#companies" data-tab="companies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M2.5 21h19M7.5 8h3M7.5 12h3M7.5 16h3M17 13h.01M17 17h.01"/></svg><span data-i18n="tabCompanies">Companies</span><span class="n" id="nCompanies"></span></a>
+      <a href="#claims" data-tab="claims"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span data-i18n="tabClaims">Claims</span><span class="n" id="nClaims"></span></a>
+    </nav>
+    <button class="btn iconbtn" id="settingsBtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="btn" id="scanBtn"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><span data-i18n="scan">Scan code</span></button>
+    <button class="btn primary" id="addProductBtn">+<span class="lbl" data-i18n="addProductLbl"> Add product</span></button>
+  </div>
+</header>
+
+<style>
+main{padding:22px 0 60px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px 20px 16px;margin-bottom:16px;color:#fff;background:linear-gradient(135deg,#0f6b5c 0%,#0b5649 55%,#083f36 100%);box-shadow:0 10px 30px rgba(8,63,54,.25)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero::before{width:260px;height:260px;inset-inline-end:-80px;top:-110px}.hero::after{width:160px;height:160px;inset-inline-start:-50px;bottom:-90px}
+.hero-top{position:relative;display:flex;align-items:center;gap:16px}
+.hero-top .txt{flex:1;min-width:0}
+.greet{font-size:14px;opacity:.85}
+.hero-title{font-size:24px;line-height:1.2;margin-top:4px;color:#fff}
+.hero-sub{font-size:13.5px;opacity:.85;margin-top:6px}
+.ring{width:96px;height:96px;flex:none}
+.ring .bgc{stroke:rgba(255,255,255,.18)}.ring .fg{stroke:#7ff0cf;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring text{fill:#fff;font-family:var(--display);font-weight:700}
+.hstats{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.hstat{background:rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;backdrop-filter:blur(4px)}
+.hstat .v{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.1}
+.hstat .l{font-size:11.5px;opacity:.85;line-height:1.25;margin-top:2px}
+.hstat.warn .v{color:#ffd27a}
+@media (max-width:520px){.hstat{padding:8px 9px}.hstat .v{font-size:20px}.hstat .l{font-size:10.5px}.hero-title{font-size:20px}.ring{width:80px;height:80px}}
+.attention{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 6px;scroll-snap-type:x mandatory}
+.attention::-webkit-scrollbar{display:none}
+.att{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 14px 9px 10px;cursor:pointer;font:inherit;color:var(--ink);text-align:start;max-width:280px}
+.att .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.att b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.att span{font-size:12px;color:var(--muted)}
+.att.warn{border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}.att.warn span{color:var(--warn);font-weight:600}
+.att.claim span{color:var(--accent);font-weight:600}
+.att.good{cursor:default}.att.good span{color:var(--ok);font-weight:600}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.bar h2{font-size:20px;margin-inline-end:auto}
+.bar input,.bar select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px}
+.notice{background:var(--warnbg);color:var(--ink);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+</style>
+<main class="wrap">
+  <div id="notice" class="notice" hidden></div>
+  <section class="hero" aria-label="Summary">
+    <div class="hero-top">
+      <div class="txt"><div class="greet" id="greet"></div><h2 class="hero-title" id="heroTitle"></h2><div class="hero-sub" id="heroSub"></div></div>
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="42" fill="none" stroke-width="10"/><circle class="fg" id="ringFg" cx="50" cy="50" r="42" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/><text id="ringTxt" x="50" y="57" text-anchor="middle" font-size="22">0%</text></svg>
+    </div>
+    <div class="hstats">
+      <div class="hstat"><div class="v mono" id="sProducts">0</div><div class="l" data-i18n="sProducts"></div></div>
+      <div class="hstat"><div class="v mono" id="sCovered">0</div><div class="l" data-i18n="sCovered"></div></div>
+      <div class="hstat warn"><div class="v mono" id="sSoon">0</div><div class="l" data-i18n="sSoon"></div></div>
+      <div class="hstat"><div class="v mono" id="sClaims">0</div><div class="l" data-i18n="sClaims"></div></div>
+    </div>
+  </section>
+  <div class="attention" id="attention" aria-label="Needs attention"></div>
+
+<style>
+.cards{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.04);transition:transform .15s ease,box-shadow .15s ease}
+.cards.anim .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.cards.anim .card:nth-child(2){animation-delay:.06s}.cards.anim .card:nth-child(3){animation-delay:.12s}.cards.anim .card:nth-child(4){animation-delay:.18s}.cards.anim .card:nth-child(n+5){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
+.cico svg,.att .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.att .ic svg{width:20px;height:20px}
+.g0{background:var(--g0b);color:var(--g0)}.g1{background:var(--g1b);color:var(--g1)}.g2{background:var(--g2b);color:var(--g2)}.g3{background:var(--g3b);color:var(--g3)}
+.health{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.health.ok{background:var(--okbg);color:var(--ok)}.health.warn{background:var(--warnbg);color:var(--warn)}.health.bad{background:var(--badbg);color:var(--bad)}
+.cacts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.card.example{border-style:dashed}
+.chead{display:flex;gap:12px;align-items:flex-start}
+.chead .t{margin-inline-end:auto;min-width:0}
+.chead h3{font-size:19px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--accent)}
+.tag.ex{background:var(--warnbg);color:var(--warn)}
+.parts{margin-top:14px;display:grid;gap:8px}
+.part{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(120px,2fr) auto auto;gap:12px;align-items:center;font-size:14px}
+.part .nm{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.track{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ok),color-mix(in srgb,var(--ok) 65%,#7ff0cf));transform-origin:left center}
+[dir=rtl] .track i{transform-origin:right center;background:linear-gradient(270deg,var(--ok),color-mix(in srgb,var(--ok) 65%,#7ff0cf))}
+.track i.warn{background:var(--warn)}.track i.bad{background:var(--bad)}
+.cards.anim .track i{animation:grow .9s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.pill.info{background:var(--soft);color:var(--accent)}
+.until{font-size:12.5px;color:var(--muted);white-space:nowrap}
+@media (max-width:640px){.part{grid-template-columns:1fr auto}.part .track{grid-column:1/-1;order:3}.part .acts{grid-column:1/-1;order:4}}
+.docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.doc{background:var(--surface);cursor:pointer;font:inherit;display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:7px;text-decoration:none;color:var(--ink)}
+.doc b{font-weight:600;color:var(--accent)}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.card h3 button.linkish{all:unset;cursor:pointer}.card h3 button.linkish:hover{text-decoration:underline}.card h3 button.linkish:focus-visible{outline:2px solid var(--accent)}
+</style>
+  <section id="view-products">
+    <div class="bar">
+      <h2 data-i18n="myProducts">My products</h2>
+      <input id="q" type="search" data-i18n-ph="searchPh" aria-label="Search">
+      <select id="fCompany" aria-label="Company"></select>
+    </div>
+    <div class="cards" id="productList"></div>
+  </section>
+
+<style>
+.cofilters{margin-top:-4px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;cursor:pointer}
+.chk input{accent-color:var(--accent);margin:0}
+.ctable{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ctable th,.ctable td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+.ctable th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.ctable tr:last-child td{border-bottom:0}
+.tablewrap{overflow-x:auto}
+.ctable a{color:var(--accent)}
+.ctable select{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:4px 6px}
+</style>
+  <section id="view-companies" hidden>
+    <div class="bar">
+      <h2 data-i18n="companiesTitle">Companies</h2>
+      <button class="btn" id="addCompanyBtn" data-i18n="addCompanyBtn">+ Add a company</button>
+    </div>
+    <div class="bar cofilters">
+      <input id="coFilter" type="search" data-i18n-ph="coFilterPh" aria-label="Search">
+      <select id="coCat" aria-label="What they sell"></select>
+      <select id="coSrc" aria-label="Source"></select>
+      <label class="chk"><input type="checkbox" id="coMine"> <span data-i18n="fMine"></span></label>
+      <button type="button" class="btn small" id="coClear" data-i18n="fClear" hidden></button>
+      <span class="muted mono" id="coCount" style="font-size:13px;margin-inline-start:auto"></span>
+    </div>
+    <p class="muted" style="margin:-6px 0 14px;font-size:14px" data-i18n="companiesIntro"></p>
+    <div class="tablewrap"><table class="ctable"><thead><tr><th data-i18n="thCompany"></th><th data-i18n="thSells"></th><th data-i18n="thContact"></th><th data-i18n="thYourProducts"></th><th></th></tr></thead><tbody id="companyRows"></tbody></table></div>
+  </section>
+
+  <section id="view-claims" hidden>
+    <div class="bar"><h2 data-i18n="claimsTitle">Replacement claims</h2></div>
+    <div class="tablewrap"><table class="ctable"><thead><tr><th data-i18n="thRef"></th><th data-i18n="thProductPart"></th><th data-i18n="thProblem"></th><th data-i18n="thOpened"></th><th data-i18n="thStatus"></th><th></th></tr></thead><tbody id="claimRows"></tbody></table></div>
+  </section>
+</main>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(10,20,18,.45)}
+.dhead{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.dhead h2{font-size:20px;margin-inline-end:auto}
+.dbody{padding:18px 20px;display:grid;gap:14px}
+.dfoot{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:500}
+label.f input,label.f select,label.f textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px;font-weight:400;width:100%}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;display:grid;gap:8px}
+legend{font-weight:600;font-size:13px;padding:0 6px}
+.prow{display:grid;grid-template-columns:1fr 130px 90px 34px;gap:8px;align-items:center}
+.lrow{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:center}
+@media (max-width:560px){.prow{grid-template-columns:1fr 80px 34px}.prow .ps{grid-column:1/3;order:4}.lrow{grid-template-columns:1fr 34px}.lrow .lu{grid-column:1/2}}
+.prow input,.lrow input,.lrow select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px;width:100%}
+.x{border:0;background:none;cursor:pointer;color:var(--muted);font-size:18px;padding:4px}
+.hint{font-size:12.5px;color:var(--muted)}
+.drow{display:grid;grid-template-columns:1fr 150px 34px;gap:8px;align-items:center;font-size:13px}
+.drow select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 8px}
+.combo{display:grid;gap:4px;font-size:13px;font-weight:500}
+.combo .cw{position:relative}
+.combo input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px;font-weight:400;width:100%}
+#coList{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:3;list-style:none;margin:0;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:260px;overflow:auto}
+#coList li{padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:400}
+#coList li span{color:var(--muted);font-size:12px;text-align:end}
+#coList li[aria-selected="true"],#coList li:hover{background:var(--soft)}
+#coList li.new b{color:var(--accent);font-weight:500}
+.hint .btn{margin-inline-start:6px}
+pre.letter{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 var(--body);margin:0;max-height:260px;overflow:auto;unicode-bidi:plaintext}
+</style>
+<dialog id="productDlg" aria-labelledby="pdTitle">
+  <form id="productForm" method="dialog">
+    <div class="dhead"><h2 id="pdTitle"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="dbody">
+      <div class="grid2">
+        <label class="f"><span data-i18n="pName"></span><input id="pName" required data-i18n-ph="pNamePh"></label>
+        <div class="combo"><label for="pCompanyIn" data-i18n="pCompany"></label>
+          <div class="cw"><input id="pCompanyIn" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="coList" data-i18n-ph="coSearchPh"><ul id="coList" role="listbox" hidden></ul></div>
+          <div class="hint" id="coHint"></div></div>
+        <label class="f"><span data-i18n="pCat"></span><select id="pCat"></select><span class="hint" id="catHint" style="font-weight:400"></span></label>
+        <label class="f"><span data-i18n="pModel"></span><input id="pModel" class="mono" dir="auto" placeholder="WGG24400IL"></label>
+        <label class="f"><span data-i18n="pSerial"></span><input id="pSerial" class="mono" dir="auto" data-i18n-ph="pSerialPh"></label>
+        <label class="f"><span data-i18n="pBarcode"></span><input id="pBarcode" class="mono" dir="auto" data-i18n-ph="pBarcodePh"></label>
+        <div style="display:flex;align-items:flex-end"><button type="button" class="btn small" id="scanIntoForm" data-i18n="scanInto"></button></div>
+        <div id="catOffer" style="grid-column:1/-1" hidden></div>
+        <label class="f"><span data-i18n="pStore"></span><input id="pStore" data-i18n-ph="pStorePh"></label>
+        <label class="f"><span data-i18n="pDate"></span><input id="pDate" type="date" required></label>
+        <label class="f"><span data-i18n="pPrice"></span><input id="pPrice" inputmode="decimal" placeholder="₪ 2,490"></label>
+      </div>
+      <fieldset>
+        <legend data-i18n="partsLegend"></legend>
+        <div class="hint" data-i18n="partsHint"></div>
+        <div id="partRows" style="display:grid;gap:8px"></div>
+        <div><button type="button" class="btn small" id="addPartBtn" data-i18n="addPart"></button></div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="linksLegend"></legend>
+        <div class="hint" data-i18n="linksHint"></div>
+        <div id="linkRows" style="display:grid;gap:8px"></div>
+        <div><button type="button" class="btn small" id="addLinkBtn" data-i18n="addLink"></button></div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="docsLegend"></legend>
+        <div id="docRows" style="display:grid;gap:8px"></div>
+        <div id="uploadArea"><label class="btn small" for="docInput" style="display:inline-block" data-i18n="attach"></label><input id="docInput" type="file" multiple accept="image/*,application/pdf" hidden> <span class="hint" id="uploadMsg"></span></div>
+      </fieldset>
+      <label class="f"><span data-i18n="notes"></span><textarea id="pNotes" rows="2" data-i18n-ph="notesPh"></textarea></label>
+    </div>
+    <div class="dfoot"><button type="button" class="btn danger" id="delProductBtn" hidden></button><span style="flex:1"></span><button type="button" class="btn" data-close data-i18n="cancel"></button><button class="btn primary" type="submit" data-i18n="saveProduct"></button></div>
+  </form>
+</dialog>
+
+<dialog id="companyDlg" aria-labelledby="cdTitle">
+  <form id="companyForm" method="dialog">
+    <div class="dhead"><h2 id="cdTitle"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="dbody">
+      <label class="f"><span data-i18n="cName"></span><input id="cName" required autocomplete="off"><span class="hint" id="cHint" style="font-weight:400"></span></label>
+      <label class="f"><span data-i18n="cSells"></span><select id="cSells"></select></label>
+      <label class="f"><span data-i18n="cWeb"></span><input id="cWeb" type="url" dir="ltr" placeholder="https://"></label>
+      <div class="grid2">
+        <label class="f"><span data-i18n="cEmail"></span><input id="cEmail" type="email" dir="ltr"></label>
+        <label class="f"><span data-i18n="cPhone"></span><input id="cPhone" class="mono" dir="ltr"></label>
+      </div>
+    </div>
+    <div class="dfoot"><button type="button" class="btn danger" id="delCompanyBtn" hidden></button><span style="flex:1"></span><button type="button" class="btn" data-close data-i18n="cancel"></button><button class="btn primary" type="submit" data-i18n="saveCompany"></button></div>
+  </form>
+</dialog>
+
+<dialog id="claimDlg" aria-labelledby="clTitle">
+  <form id="claimForm" method="dialog">
+    <div class="dhead"><h2 id="clTitle" data-i18n="claimTitle"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="dbody">
+      <div id="clInfo" style="font-size:14px"></div>
+      <label class="f"><span data-i18n="issue"></span><textarea id="clIssue" rows="3" required data-i18n-ph="issuePh"></textarea></label>
+      <label class="f"><span data-i18n="brokeDate"></span><input id="clDate" type="date" required></label>
+      <div><div style="font-size:13px;font-weight:500;margin-bottom:4px" data-i18n="requestText"></div><pre class="letter" id="clLetter"></pre></div>
+      <div class="hint" id="clSendTo"></div>
+    </div>
+    <div class="dfoot"><button type="button" class="btn" id="sendLetterBtn" data-i18n="sendRequest"></button><button type="button" class="btn" id="copyLetterBtn"></button><span style="flex:1"></span><button type="button" class="btn" data-close data-i18n="cancel"></button><button class="btn primary" type="submit" data-i18n="saveClaim"></button></div>
+  </form>
+</dialog>
+
+<style>
+#detailDlg{width:min(860px,calc(100% - 24px))}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kv{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-width:0}
+.kv .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.kv .v{font-size:15px;overflow-wrap:anywhere}
+.sec h3{font-size:16px;margin-bottom:8px}
+.chart{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+.chart svg{display:block;width:100%;height:auto}
+@media (max-width:620px){.chart{padding:6px}.chart text{font-size:10px}.chart .pl{font-size:10.5px}.hm{display:none}#detailDlg .ctable th,#detailDlg .ctable td{padding:8px}}
+.chart text{font-family:var(--body);fill:var(--muted);font-size:11px}
+.chart .pl{fill:var(--ink);font-size:12px;font-weight:500}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.links{display:grid;gap:6px}
+.links a{color:var(--accent);overflow-wrap:anywhere}
+.scanbox{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;display:grid;gap:10px;justify-items:center}
+.scanbox img{max-width:100%;max-height:220px;border-radius:8px}
+.result{border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.result.ok{background:var(--okbg)}.result.none{background:var(--warnbg)}
+</style>
+<dialog id="detailDlg" aria-labelledby="dtTitle">
+  <div class="dhead"><h2 id="dtTitle"></h2><button type="button" class="btn small" id="dtEdit" style="margin-inline-end:6px" data-i18n="edit"></button><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="dbody" id="dtBody"></div>
+</dialog>
+
+<dialog id="scanDlg" aria-labelledby="scTitle">
+  <div class="dhead"><h2 id="scTitle" data-i18n="scanTitle"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="dbody">
+    <div class="scanbox">
+      <div style="font-size:14px" data-i18n="scanIntro"></div>
+      <label class="btn primary" for="scanInput" data-i18n="takePhoto"></label>
+      <input id="scanInput" type="file" accept="image/*" capture="environment" hidden>
+      <img id="scanPreview" alt="" hidden>
+      <div class="hint" id="scanMsg"></div>
+    </div>
+    <form id="manualCode" style="display:flex;gap:8px">
+      <input id="manualInput" class="mono" dir="auto" data-i18n-ph="typePh" style="flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px">
+      <button class="btn" data-i18n="find"></button>
+    </form>
+    <div id="scanResult"></div>
+  </div>
+</dialog>
+
+<dialog id="settingsDlg" aria-labelledby="stTitle">
+  <div class="dhead"><h2 id="stTitle" data-i18n="settings"></h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="dbody">
+    <div class="grid2">
+      <label class="f"><span data-i18n="language"></span><select id="langSel">
+        <option value="en">English</option><option value="he">עברית</option><option value="ar">العربية</option><option value="ru">Русский</option></select></label>
+      <label class="f"><span data-i18n="country"></span><select id="countrySel"></select></label>
+    </div>
+    <fieldset><legend>FixPass Plus</legend>
+      <div class="hint" id="plusInfo"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small primary" id="plusBtn"></button><button type="button" class="btn small" id="reportBtn"></button></div>
+    </fieldset>
+    <fieldset><legend data-i18n="remindersTitle"></legend>
+      <label class="chk" style="border:0;padding:0"><input type="checkbox" id="remindOn"> <span data-i18n="remindLabel"></span></label>
+      <label class="f" style="font-weight:400"><span><span data-i18n="remindWhen"></span><span class="lockchip" id="whenLock">PLUS</span></span><select id="remindDays"><option value="90"></option><option value="60"></option><option value="30"></option><option value="7"></option></select></label>
+      <label class="chk" style="border:0;padding:0"><input type="checkbox" id="claimFollow"> <span data-i18n="claimFollowLabel"></span><span class="lockchip" id="followLock">PLUS</span></label>
+      <div class="hint" id="remindMsg"></div>
+    </fieldset>
+    <fieldset><legend data-i18n="backupTitle"></legend>
+      <div class="hint" data-i18n="backupHint"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" id="exportBtn" data-i18n="exportBtn"></button>
+        <label class="btn small" for="importInput" data-i18n="importBtn"></label><input id="importInput" type="file" accept="application/json,.json" hidden></div>
+      <div class="hint" id="backupMsg"></div>
+    </fieldset>
+    <fieldset><legend data-i18n="catalogTitle"></legend>
+      <div class="hint" id="catalogInfo"></div>
+      <div><button type="button" class="btn small" id="catalogBtn" data-i18n="catalogCheck"></button> <span class="hint" id="catalogMsg"></span></div>
+    </fieldset>
+    <fieldset><legend data-i18n="learnTitle"></legend>
+      <div class="hint" id="learnInfo"></div>
+      <div><button type="button" class="btn small danger" id="forgetBtn" data-i18n="learnForget"></button></div>
+    </fieldset>
+    <div class="hint" data-i18n="privacyNote"></div>
+    <div class="hint mono" id="versionLine">FixPass 1.0.0</div>
+  </div>
+</dialog>
+
+<style>
+.plusbadge{border:0;cursor:pointer;font:700 11px/1 var(--body);letter-spacing:.08em;padding:5px 8px;border-radius:99px;color:#3a2600;background:linear-gradient(135deg,#ffd77a,#f0a93b)}
+#payDlg{width:min(460px,calc(100% - 24px));padding:0;overflow:hidden}
+.payhead{position:relative;padding:26px 22px 22px;color:#fff;background:linear-gradient(135deg,#0f6b5c,#083f36);overflow:hidden}
+.payhead::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,215,122,.14);inset-inline-end:-70px;top:-90px}
+.payhead .x{position:absolute;top:10px;inset-inline-end:10px;color:rgba(255,255,255,.8)}
+.crown{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#ffd77a,#f0a93b);color:#3a2600;margin-bottom:12px}
+.crown svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.payhead h2{font-size:24px;color:#fff}.payhead p{margin:6px 0 0;opacity:.85;font-size:14.5px}
+.paybody{padding:18px 20px 20px;display:grid;gap:14px}
+.perks{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.perks li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.perks li svg{flex:none;width:20px;height:20px;margin-top:1px;fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{position:relative;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);cursor:pointer;font:inherit;color:var(--ink);text-align:start}
+.plan[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.plan b{display:block;font-size:14px}.plan .pr{font-family:var(--display);font-size:20px;font-weight:700;margin-top:4px}.plan small{color:var(--muted);font-size:12px}
+.plan .save{position:absolute;top:-10px;inset-inline-end:10px;background:#f0a93b;color:#3a2600;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+#payBuy{width:100%;padding:13px;font-size:16px;border-radius:12px}
+.payfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.payfoot button{all:unset;cursor:pointer;color:var(--accent);font-weight:500}
+.payfoot a{color:var(--muted)}
+.legal{font-size:11.5px;color:var(--muted);line-height:1.45}
+.lockchip{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,#ffd77a,#f0a93b);color:#3a2600;margin-inline-start:6px;vertical-align:1px}
+</style>
+<dialog id="payDlg" aria-labelledby="payTitle">
+  <div class="payhead"><button type="button" class="x" data-close aria-label="Close">×</button>
+    <div class="crown"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></div>
+    <h2 id="payTitle" data-i18n="payTitle"></h2><p id="payWhy"></p></div>
+  <div class="paybody">
+    <ul class="perks" id="perks"></ul>
+    <div class="plans" id="plans"></div>
+    <button type="button" class="btn primary" id="payBuy"></button>
+    <div class="hint" id="payMsg" role="status"></div>
+    <div class="payfoot"><button type="button" id="payRestore" data-i18n="restore"></button><span><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" data-i18n="terms"></a> · <a id="privLink" href="#" data-i18n="privacy"></a></span></div>
+    <div class="legal" id="payLegal"></div>
+  </div>
+</dialog>
+<dialog id="viewerDlg" aria-labelledby="vwTitle">
+  <div class="dhead"><h2 id="vwTitle" style="font-size:16px;overflow-wrap:anywhere"></h2><button type="button" class="btn small" id="vwShare" style="margin-inline-end:6px" data-i18n="shareSave"></button><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="dbody" id="vwBody" style="padding:10px"></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="vendor/zxing.min.js"></script>
+<script src="native.js"></script>
+<script>
+/* ---------- translations: [English, Hebrew, Arabic, Russian] ---------- */
+const LANGS=["en","he","ar","ru"],LOCALES=["en-GB","he-IL","ar-u-nu-latn","ru-RU"],RTL=new Set(["he","ar"]);
+const D={
+tabProducts:["Products","מוצרים","المنتجات","Товары"],
+tabCompanies:["Companies","חברות","الشركات","Компании"],
+tabClaims:["Claims","תביעות","المطالبات","Заявки"],
+scan:["Scan code","סריקת קוד","مسح الرمز","Сканировать код"],
+addProductBtn:["+ Add product","+ הוספת מוצר","+ إضافة منتج","+ Добавить товар"],
+connecting:["Connecting…","מתחבר…","جارٍ الاتصال…","Подключение…"],
+saving:["Saving…","שומר…","جارٍ الحفظ…","Сохранение…"],
+saved:["Saved","נשמר","تم الحفظ","Сохранено"],
+savedPrivate:["Saved · private to you","נשמר · פרטי לך","محفوظ · خاص بك","Сохранено · видно только вам"],
+notSaved:["Not saved","לא נשמר","لم يُحفظ","Не сохранено"],
+localOnly:["This browser only","בדפדפן זה בלבד","في هذا المتصفح فقط","Только в этом браузере"],
+nSignIn:["Sign in to claude.ai to keep your products saved. For now, changes stay in this browser only.","יש להתחבר ל-claude.ai כדי לשמור את המוצרים. בינתיים השינויים נשמרים רק בדפדפן זה.","سجّل الدخول إلى claude.ai لحفظ منتجاتك. حاليًا تبقى التغييرات في هذا المتصفح فقط.","Войдите в claude.ai, чтобы товары сохранялись. Пока изменения хранятся только в этом браузере."],
+nSlow:["Your saved data didn't load in time. Changes made now stay in this browser only.","הנתונים השמורים לא נטענו בזמן. שינויים שתבצע עכשיו יישמרו רק בדפדפן זה.","لم تُحمَّل بياناتك المحفوظة في الوقت المناسب. التغييرات الآن تبقى في هذا المتصفح فقط.","Сохранённые данные не загрузились вовремя. Новые изменения останутся только в этом браузере."],
+nFail:["Could not load your data. Changes stay in this browser only.","לא ניתן לטעון את הנתונים. השינויים נשמרים רק בדפדפן זה.","تعذّر تحميل بياناتك. تبقى التغييرات في هذا المتصفح فقط.","Не удалось загрузить данные. Изменения останутся только в этом браузере."],
+nSaveFail:["Could not save. Check your connection and try again.","השמירה נכשלה. בדוק את החיבור ונסה שוב.","تعذّر الحفظ. تحقق من الاتصال وحاول مرة أخرى.","Не удалось сохранить. Проверьте соединение и повторите."],
+sProducts:["Products registered","מוצרים רשומים","منتجات مسجلة","Зарегистрировано товаров"],
+sCovered:["Parts still covered","חלקים באחריות","قطع ما زالت مشمولة","Деталей на гарантии"],
+sSoon:["Parts expiring in 60 days","חלקים שהאחריות שלהם מסתיימת תוך 60 יום","قطع تنتهي خلال 60 يومًا","Гарантия истекает за 60 дней"],
+sClaims:["Open replacement claims","תביעות החלפה פתוחות","مطالبات استبدال مفتوحة","Открытые заявки на замену"],
+myProducts:["My products","המוצרים שלי","منتجاتي","Мои товары"],
+searchPh:["Search product, model, serial","חיפוש מוצר, דגם, מספר סידורי","ابحث عن منتج أو طراز أو رقم تسلسلي","Поиск: товар, модель, серийный №"],
+allCompanies:["All companies","כל החברות","كل الشركات","Все компании"],
+noMatch:["No products match.","אין מוצרים מתאימים.","لا توجد منتجات مطابقة.","Ничего не найдено."],
+companiesTitle:["Companies","חברות","الشركات","Компании"],
+addCompanyBtn:["+ Add a company","+ הוספת חברה","+ إضافة شركة","+ Добавить компанию"],
+companiesIntro:["The list covers common makers of appliances, electronics, cars, tools and furniture. Add any shop or brand you bought from, with its support email and phone, so replacement requests go to the right place.","הרשימה כוללת יצרנים נפוצים. הוסף כל חנות או מותג שקנית מהם, עם דוא״ל וטלפון של השירות, כדי שבקשות החלפה יגיעו למקום הנכון.","يضم الدليل الشركات المصنّعة الشائعة. أضف أي متجر أو علامة تجارية اشتريت منها، مع بريد الدعم وهاتفه، لتصل طلبات الاستبدال إلى الجهة الصحيحة.","В справочнике есть известные производители. Добавьте любой магазин или бренд, где вы покупали, с почтой и телефоном поддержки, чтобы заявки уходили по адресу."],
+thCompany:["Company","חברה","الشركة","Компания"],
+thContact:["Support contact","פרטי שירות","جهة الدعم","Поддержка"],
+thYourProducts:["Your products","המוצרים שלך","منتجاتك","Ваши товары"],
+directory:["directory","מהרשימה","من الدليل","справочник"],
+addedByYou:["added by you","נוסף על ידך","أضفتها أنت","добавлено вами"],
+supportSite:["Support site","אתר שירות","موقع الدعم","Сайт поддержки"],
+edit:["Edit","עריכה","تعديل","Изменить"],
+del:["Delete","מחיקה","حذف","Удалить"],
+confirm:["Confirm","אישור","تأكيد","Подтвердить"],
+claimsTitle:["Replacement claims","תביעות החלפה","مطالبات الاستبدال","Заявки на замену"],
+thRef:["Ref","מס׳","المرجع","№"],
+thProductPart:["Product · part","מוצר · חלק","المنتج · القطعة","Товар · деталь"],
+thProblem:["Problem","תקלה","المشكلة","Проблема"],
+thOpened:["Opened","נפתחה","تاريخ الفتح","Открыта"],
+thStatus:["Status","סטטוס","الحالة","Статус"],
+noClaims:["No claims yet. Use “Request replacement” on a covered part.","אין עדיין תביעות. לחץ על ״בקשת החלפה״ ליד חלק שבאחריות.","لا توجد مطالبات بعد. استخدم «طلب استبدال» على قطعة مشمولة.","Заявок пока нет. Нажмите «Запросить замену» у детали на гарантии."],
+deletedProduct:["Deleted product","מוצר שנמחק","منتج محذوف","Удалённый товар"],
+example:["Example · not saved","דוגמה · לא נשמר","مثال · غير محفوظ","Пример · не сохранён"],
+exampleName:["Serie 6 washing machine","מכונת כביסה Serie 6","غسالة Serie 6","Стиральная машина Serie 6"],
+addFirst:["Add my first product","הוספת המוצר הראשון שלי","أضف منتجي الأول","Добавить первый товар"],
+details:["Details & graph","פרטים וגרף","التفاصيل والرسم","Подробно и график"],
+model:["Model","דגם","الطراز","Модель"],
+sn:["S/N","מס׳ סידורי","الرقم التسلسلي","S/N"],
+boughtOn:["Bought {d}","נקנה ב-{d}","تاريخ الشراء {d}","Куплено {d}"],
+atStore:["at {s}","ב{s}","من {s}","в {s}"],
+noParts:["No parts listed yet.","עדיין לא הוגדרו חלקים.","لم تُضف قطع بعد.","Детали ещё не указаны."],
+noDocsCard:["No documents attached. Edit to add the warranty card and receipt.","לא צורפו מסמכים. ערוך כדי להוסיף תעודת אחריות וקבלה.","لا توجد مستندات. عدّل المنتج لإضافة بطاقة الضمان والإيصال.","Документов нет. Нажмите «Изменить», чтобы добавить гарантийный талон и чек."],
+requestReplacement:["Request replacement","בקשת החלפה","طلب استبدال","Запросить замену"],
+claimState:["Claim: {s}","תביעה: {s}","مطالبة: {s}","Заявка: {s}"],
+mo:["{n} mo","{n} ח׳","{n} شهر","{n} мес."],
+expired:["Expired","פג תוקף","منتهي","Истекла"],
+daysLeft:["{n} days left","נותרו {n} ימים","متبقٍ {n} يومًا","Осталось {n} дн."],
+yrMoLeft:["{y} yr {m} mo left","נותרו {y} שנים ו-{m} חודשים","متبقٍ {y} سنة و{m} شهر","Осталось {y} г. {m} мес."],
+moLeft:["{m} mo left","נותרו {m} חודשים","متبقٍ {m} شهر","Осталось {m} мес."],
+until:["until {d}","עד {d}","حتى {d}","до {d}"],
+coverLeftAria:["{p}% of coverage left","נותרו {p}% מתקופת האחריות","تبقّى {p}% من الضمان","Осталось {p}% гарантии"],
+addProduct:["Add product","הוספת מוצר","إضافة منتج","Добавить товар"],
+editProduct:["Edit product","עריכת מוצר","تعديل المنتج","Изменить товар"],
+pName:["Product name","שם המוצר","اسم المنتج","Название товара"],
+pNamePh:["e.g. Serie 6 washing machine","לדוגמה: מכונת כביסה Serie 6","مثال: غسالة Serie 6","напр. стиральная машина Serie 6"],
+pCat:["Type","סוג","النوع","Тип"],
+pCompany:["Company","חברה","الشركة","Компания"],
+choose:["Choose…","בחר…","اختر…","Выберите…"],
+addAnother:["+ Add another company…","+ הוספת חברה אחרת…","+ إضافة شركة أخرى…","+ Другая компания…"],
+pModel:["Model number","מספר דגם","رقم الطراز","Номер модели"],
+pSerial:["Serial number","מספר סידורי","الرقم التسلسلي","Серийный номер"],
+pSerialPh:["From the rating plate","מתווית היצרן","من لوحة البيانات","С заводской таблички"],
+pBarcode:["Barcode / QR code","ברקוד / קוד QR","الباركود / رمز QR","Штрихкод / QR-код"],
+pBarcodePh:["Scan or type the code on the box","סרוק או הקלד את הקוד שעל הקופסה","امسح أو اكتب الرمز الموجود على العلبة","Отсканируйте или введите код с коробки"],
+scanInto:["Scan code into this product","סריקת קוד למוצר זה","مسح رمز لهذا المنتج","Сканировать код для товара"],
+pStore:["Store bought from","החנות שבה נקנה","المتجر الذي اشتريت منه","Магазин"],
+pStorePh:["e.g. Electric City, Tel Aviv","לדוגמה: עיר החשמל, תל אביב","مثال: متجر الأجهزة، حيفا","напр. Электрик Сити, Тель-Авив"],
+pDate:["Purchase date","תאריך רכישה","تاريخ الشراء","Дата покупки"],
+pPrice:["Price paid","מחיר ששולם","السعر المدفوع","Цена"],
+partsLegend:["Warranty per part","אחריות לכל חלק","الضمان لكل قطعة","Гарантия на каждую деталь"],
+partsHint:["Copy the periods from the manufacturer's warranty card. Choosing a type fills in typical parts as a starting point.","העתק את התקופות מתעודת האחריות של היצרן. בחירת סוג ממלאת חלקים נפוצים כנקודת התחלה.","انسخ المدد من بطاقة ضمان الشركة المصنّعة. اختيار النوع يملأ قطعًا شائعة كبداية.","Перепишите сроки из гарантийного талона. При выборе типа подставляются типичные детали."],
+colPart:["Part","חלק","القطعة","Деталь"],
+colPartSerial:["Part serial (optional)","מס׳ סידורי של החלק (רשות)","رقم القطعة (اختياري)","Серийный № детали (необяз.)"],
+colMonths:["Months","חודשים","أشهر","Месяцев"],
+addPart:["+ Add part","+ הוספת חלק","+ إضافة قطعة","+ Добавить деталь"],
+linksLegend:["Company documentation links","קישורים למסמכי החברה","روابط مستندات الشركة","Ссылки на документы производителя"],
+linksHint:["Links to the manufacturer's manual, warranty terms or product support page. A QR code on the appliance often points to one.","קישורים למדריך, לתנאי האחריות או לדף השירות של היצרן. קוד QR על המכשיר מוביל לרוב לאחד מהם.","روابط لدليل الاستخدام أو شروط الضمان أو صفحة دعم المنتج. غالبًا ما يشير رمز QR على الجهاز إلى أحدها.","Ссылки на инструкцию, условия гарантии или страницу поддержки. QR-код на приборе часто ведёт на одну из них."],
+addLink:["+ Add link","+ הוספת קישור","+ إضافة رابط","+ Добавить ссылку"],
+noLinks:["No links yet.","אין עדיין קישורים.","لا توجد روابط بعد.","Ссылок пока нет."],
+docsLegend:["Documents (warranty card, receipt, QA certificate)","מסמכים (תעודת אחריות, קבלה, תעודת איכות)","المستندات (بطاقة الضمان، الإيصال، شهادة الجودة)","Документы (гарантийный талон, чек, сертификат качества)"],
+attach:["+ Attach files","+ צירוף קבצים","+ إرفاق ملفات","+ Прикрепить файлы"],
+noFiles:["No files yet.","אין עדיין קבצים.","لا توجد ملفات بعد.","Файлов пока нет."],
+notes:["Notes","הערות","ملاحظات","Заметки"],
+notesPh:["Installer, extended warranty number, service visits…","מתקין, מספר אחריות מורחבת, ביקורי טכנאי…","الفنّي، رقم الضمان الممتد، زيارات الصيانة…","Установщик, номер расширенной гарантии, визиты мастера…"],
+deleteProduct:["Delete product","מחיקת מוצר","حذف المنتج","Удалить товар"],
+clickAgain:["Click again to delete","לחץ שוב למחיקה","انقر مرة أخرى للحذف","Нажмите ещё раз"],
+cancel:["Cancel","ביטול","إلغاء","Отмена"],
+saveProduct:["Save product","שמירת מוצר","حفظ المنتج","Сохранить товар"],
+uploading:["Uploading {f}…","מעלה את {f}…","جارٍ رفع {f}…","Загрузка {f}…"],
+uploadOwner:["Uploads need you to be signed in as the owner.","העלאת קבצים דורשת התחברות כבעלים.","يتطلب الرفع تسجيل الدخول كمالك.","Загрузка доступна только владельцу после входа."],
+uploadFailed:["Upload failed. Try a PDF or image.","ההעלאה נכשלה. נסה קובץ PDF או תמונה.","فشل الرفع. جرّب ملف PDF أو صورة.","Не удалось загрузить. Попробуйте PDF или изображение."],
+addCompanyTitle:["Add a company","הוספת חברה","إضافة شركة","Добавить компанию"],
+editCompany:["Edit company","עריכת חברה","تعديل الشركة","Изменить компанию"],
+cName:["Company or brand name","שם החברה או המותג","اسم الشركة أو العلامة","Название компании или бренда"],
+cWeb:["Support website","אתר שירות","موقع الدعم","Сайт поддержки"],
+cEmail:["Support email","דוא״ל שירות","بريد الدعم","Email поддержки"],
+cPhone:["Support phone","טלפון שירות","هاتف الدعم","Телефон поддержки"],
+saveCompany:["Save company","שמירת חברה","حفظ الشركة","Сохранить компанию"],
+usedByProduct:["Used by a product","בשימוש במוצר","مستخدمة في منتج","Используется в товаре"],
+claimTitle:["Request a free replacement","בקשה להחלפה ללא עלות","طلب استبدال مجاني","Запрос бесплатной замены"],
+issue:["What is wrong?","מה התקלה?","ما المشكلة؟","Что сломалось?"],
+issuePh:["e.g. The drum motor stopped turning and shows error E21.","לדוגמה: מנוע התוף הפסיק להסתובב ומוצגת שגיאה E21.","مثال: توقف محرك الحوض عن الدوران ويظهر الخطأ E21.","напр. Мотор барабана не крутится, ошибка E21."],
+brokeDate:["Date it broke","תאריך התקלה","تاريخ العطل","Дата поломки"],
+requestText:["Request to send the company","הבקשה לשליחה לחברה","الطلب المُرسل إلى الشركة","Текст запроса компании"],
+copy:["Copy request","העתקת הבקשה","نسخ الطلب","Копировать запрос"],
+copied:["Copied","הועתק","تم النسخ","Скопировано"],
+selectCopy:["Select the text to copy","סמן את הטקסט להעתקה","حدّد النص لنسخه","Выделите текст для копирования"],
+saveClaim:["Save claim","שמירת תביעה","حفظ المطالبة","Сохранить заявку"],
+coveredUntil:["Covered until {d}","באחריות עד {d}","مشمول حتى {d}","На гарантии до {d}"],
+sendTo:["Send to {e}","שלח אל {e}","أرسل إلى {e}","Отправьте на {e}"],
+orCall:[" or call {p}"," או התקשר ל-{p}"," أو اتصل بـ {p}"," или позвоните {p}"],
+attachNote:[". Attach the warranty card and receipt from this product.",". צרף את תעודת האחריות והקבלה של המוצר.",". أرفق بطاقة الضمان والإيصال الخاصين بهذا المنتج.",". Приложите гарантийный талон и чек этого товара."],
+sendVia:["Send it through the company's support site:","שלח דרך אתר השירות של החברה:","أرسله عبر موقع دعم الشركة:","Отправьте через сайт поддержки компании:"],
+addEmail:["Add this company's support email on the Companies tab.","הוסף את דוא״ל השירות של החברה בלשונית חברות.","أضف بريد دعم هذه الشركة في تبويب الشركات.","Добавьте email поддержки на вкладке «Компании»."],
+lSubject:["Subject: Warranty replacement request – {p}","נושא: בקשה להחלפה במסגרת אחריות – {p}","الموضوع: طلب استبدال ضمن الضمان – {p}","Тема: Запрос на гарантийную замену – {p}"],
+lHello:["Hello {c} support,","שלום לשירות הלקוחות של {c},","مرحبًا فريق دعم {c}،","Здравствуйте, служба поддержки {c}!"],
+lIntro:["I would like to request a free replacement of a part covered by warranty.","אבקש החלפה ללא עלות של חלק שנמצא באחריות.","أودّ طلب استبدال مجاني لقطعة مشمولة بالضمان.","Прошу бесплатно заменить деталь, на которую действует гарантия."],
+lProduct:["Product","מוצר","المنتج","Товар"],
+lPurchased:["Purchased","תאריך רכישה","تاريخ الشراء","Дата покупки"],
+lPart:["Part","חלק","القطعة","Деталь"],
+lCovered:["covered {m} months, until {d}","באחריות {m} חודשים, עד {d}","مشمولة {m} شهرًا حتى {d}","гарантия {m} мес., до {d}"],
+lFault:["Date of fault","תאריך התקלה","تاريخ العطل","Дата поломки"],
+lProblem:["Problem","תיאור התקלה","المشكلة","Проблема"],
+lDescribe:["[describe the problem]","[תאר את התקלה]","[صف المشكلة]","[опишите проблему]"],
+lEnd:["The warranty card and proof of purchase are attached. Please let me know the next steps for the replacement.","מצורפות תעודת האחריות והוכחת הרכישה. אודה לעדכון לגבי המשך הטיפול בהחלפה.","مرفق بطاقة الضمان وإثبات الشراء. يرجى إعلامي بالخطوات التالية للاستبدال.","Гарантийный талон и чек прилагаю. Сообщите, пожалуйста, дальнейшие шаги по замене."],
+lThanks:["Thank you","תודה","شكرًا لكم","Спасибо"],
+dCompany:["Company","חברה","الشركة","Компания"],
+dBarcode:["Barcode / QR","ברקוד / QR","باركود / QR","Штрихкод / QR"],
+dBought:["Bought","נקנה","الشراء","Куплено"],
+dPrice:["Price","מחיר","السعر","Цена"],
+dPartsCovered:["Parts covered","חלקים באחריות","القطع المشمولة","Деталей на гарантии"],
+ofN:["{a} of {b}","{a} מתוך {b}","{a} من {b}","{a} из {b}"],
+dLongest:["Longest cover","האחריות הארוכה ביותר","أطول ضمان","Самая долгая гарантия"],
+coverageTitle:["Warranty coverage by part","כיסוי האחריות לפי חלק","تغطية الضمان لكل قطعة","Гарантия по деталям"],
+lgCovered:["Covered","באחריות","مشمول","На гарантии"],
+lgSoon:["Ends within 60 days","מסתיים תוך 60 יום","ينتهي خلال 60 يومًا","Истекает за 60 дней"],
+lgClaim:["Replacement claim","תביעת החלפה","مطالبة استبدال","Заявка на замену"],
+lgUsed:["Lighter part of each bar = time already used","החלק הבהיר בכל פס = זמן שכבר עבר","الجزء الفاتح من كل شريط = المدة المنقضية","Светлая часть полосы — уже прошедшее время"],
+partsTitle:["Parts","חלקים","القطع","Детали"],
+thPartSerial:["Part serial","מס׳ סידורי של החלק","رقم القطعة","Серийный № детали"],
+thCovered:["Covered","אחריות","مدة الضمان","Гарантия"],
+thUntil:["Until","עד","حتى","До"],
+docsCompany:["Documentation from the company","מסמכים מהחברה","مستندات الشركة","Документы производителя"],
+noLinksSaved:["No links saved. Edit the product to add the manual or warranty terms page.","לא נשמרו קישורים. ערוך את המוצר כדי להוסיף מדריך או תנאי אחריות.","لا توجد روابط محفوظة. عدّل المنتج لإضافة الدليل أو شروط الضمان.","Ссылок нет. Измените товар, чтобы добавить инструкцию или условия гарантии."],
+yourDocs:["Your documents","המסמכים שלך","مستنداتك","Ваши документы"],
+noFilesAttached:["No files attached.","לא צורפו קבצים.","لا توجد ملفات مرفقة.","Файлы не прикреплены."],
+claimHistory:["Claim history","היסטוריית תביעות","سجل المطالبات","История заявок"],
+today:["Today","היום","اليوم","Сегодня"],
+addPartsGraph:["Add parts to see the coverage graph.","הוסף חלקים כדי לראות את גרף האחריות.","أضف قطعًا لعرض رسم الضمان.","Добавьте детали, чтобы увидеть график."],
+chartAria:["Warranty coverage timeline for each part","ציר זמן של האחריות לכל חלק","المخطط الزمني للضمان لكل قطعة","Сроки гарантии по деталям"],
+scanTitle:["Scan a product code","סריקת קוד מוצר","مسح رمز المنتج","Сканирование кода товара"],
+scanIntro:["Take a photo of the QR code or barcode on the product, the box or the warranty card.","צלם את קוד ה-QR או הברקוד שעל המוצר, על הקופסה או על תעודת האחריות.","التقط صورة لرمز QR أو الباركود على المنتج أو العلبة أو بطاقة الضمان.","Сфотографируйте QR-код или штрихкод на товаре, коробке или гарантийном талоне."],
+takePhoto:["Take photo or choose image","צילום או בחירת תמונה","التقط صورة أو اختر صورة","Сделать фото или выбрать"],
+scanTip:["Hold the phone close so the code fills most of the photo.","קרב את הטלפון כך שהקוד ימלא את רוב התמונה.","قرّب الهاتف ليملأ الرمز معظم الصورة.","Держите телефон близко, чтобы код занимал большую часть кадра."],
+typePh:["Or type the serial, model or barcode","או הקלד מספר סידורי, דגם או ברקוד","أو اكتب الرقم التسلسلي أو الطراز أو الباركود","Или введите серийный №, модель или штрихкод"],
+find:["Find","חיפוש","بحث","Найти"],
+codeRead:["Code read:","הקוד שנקרא:","الرمز المقروء:","Считан код:"],
+noMatchCode:["This code doesn't match any of your products yet.","הקוד לא תואם לאף מוצר שלך עדיין.","هذا الرمز لا يطابق أيًا من منتجاتك بعد.","Этот код пока не совпадает ни с одним вашим товаром."],
+linksTo:["It links to:","הקוד מוביל אל:","يشير الرمز إلى:","Код ведёт на:"],
+linksNote:["Manufacturer QR codes usually open the product's support or manual page.","קודי QR של יצרנים פותחים בדרך כלל את דף השירות או המדריך של המוצר.","عادةً ما تفتح رموز QR من الشركات صفحة الدعم أو الدليل.","QR-коды производителей обычно открывают страницу поддержки или инструкции."],
+addWithCode:["Add a new product with this code","הוספת מוצר חדש עם הקוד","إضافة منتج جديد بهذا الرمز","Добавить новый товар с этим кодом"],
+attachTo:["Attach to an existing product…","שיוך למוצר קיים…","ربط بمنتج موجود…","Привязать к товару…"],
+reading:["Reading the code…","קורא את הקוד…","جارٍ قراءة الرمز…","Распознаём код…"],
+found:["Code found.","הקוד נמצא.","تم العثور على الرمز.","Код найден."],
+notFound:["No code found in this photo. Try again closer, with good light and the code flat, or type it below.","לא נמצא קוד בתמונה. נסה שוב מקרוב, באור טוב ועם קוד ישר, או הקלד אותו למטה.","لم يُعثر على رمز في الصورة. حاول مجددًا عن قرب وبإضاءة جيدة، أو اكتبه بالأسفل.","Код не найден. Сфотографируйте ближе, при хорошем свете, или введите его ниже."],
+noDocsYet:["No documents saved for this product yet.","עדיין לא נשמרו מסמכים למוצר זה.","لا توجد مستندات محفوظة لهذا المنتج بعد.","Для этого товара ещё нет документов."],
+openDetails:["Open product details","פתיחת פרטי המוצר","فتح تفاصيل المنتج","Открыть товар"],
+country:["Your country","המדינה שלך","بلدك","Ваша страна"],
+chooseCountry:["Choose country…","בחר מדינה…","اختر الدولة…","Выберите страну…"],
+lCountry:["Customer country","מדינת הלקוח","بلد العميل","Страна покупателя"],
+dCountry:["Customer country","מדינת הלקוח","بلد العميل","Страна покупателя"],
+gMorning:["Good morning","בוקר טוב","صباح الخير","Доброе утро"],
+gAfternoon:["Good afternoon","צהריים טובים","مساء الخير","Добрый день"],
+gEvening:["Good evening","ערב טוב","مساء الخير","Добрый вечер"],
+gNight:["Good night","לילה טוב","تصبح على خير","Доброй ночи"],
+heroEmpty:["Let's protect what you own","בוא נשמור על מה שקנית","لنحمِ ما تملكه","Давайте защитим ваши покупки"],
+heroEmptySub:["Add your first product to start tracking its warranty.","הוסף את המוצר הראשון כדי להתחיל לעקוב אחרי האחריות.","أضف منتجك الأول لبدء متابعة ضمانه.","Добавьте первый товар, чтобы следить за гарантией."],
+heroAll:["Everything is covered","הכול באחריות","كل شيء مشمول بالضمان","Всё на гарантии"],
+heroSome:["{n} of {t} parts are covered","{n} מתוך {t} חלקים באחריות","{n} من {t} قطع مشمولة","На гарантии {n} из {t} деталей"],
+heroValue:["{v} of purchases protected","רכישות בשווי {v} מוגנות","مشتريات بقيمة {v} محمية","Под защитой покупки на {v}"],
+heroProducts:["{n} products tracked","{n} מוצרים במעקב","{n} منتجات قيد المتابعة","Отслеживается товаров: {n}"],
+allGood:["All good","הכול בסדר","كل شيء على ما يرام","Всё в порядке"],
+allGoodSub:["Nothing ends in the next 60 days","שום אחריות לא מסתיימת ב-60 הימים הקרובים","لا ينتهي أي ضمان خلال 60 يومًا","В ближайшие 60 дней ничего не истекает"],
+hEnding:["{n} ending soon","{n} מסתיימים בקרוב","{n} تنتهي قريبًا","Скоро истекает: {n}"],
+hCovered:["{n}/{t} covered","{n}/{t} באחריות","{n}/{t} مشمولة","{n}/{t} на гарантии"],
+toastAdded:["Added {p}","{p} נוסף","تمت إضافة {p}","Добавлено: {p}"],
+toastSaved:["Saved","נשמר","تم الحفظ","Сохранено"],
+toastClaim:["Claim saved. Send it to the company.","התביעה נשמרה. שלח אותה לחברה.","تم حفظ المطالبة. أرسلها إلى الشركة.","Заявка сохранена. Отправьте её компании."],
+toastDeleted:["Product deleted","המוצר נמחק","تم حذف المنتج","Товар удалён"],
+catalogTitle:["Brand list","רשימת המותגים","قائمة العلامات","Список брендов"],
+catalogInfo:["{n} brands","{n} מותגים","{n} علامة تجارية","Брендов: {n}"],
+catalogDate:["updated {d}","עודכן {d}","تم التحديث {d}","обновлено {d}"],
+catalogCheck:["Check for updates","בדיקת עדכונים","البحث عن تحديثات","Проверить обновления"],
+catalogUpdated:["Brand list updated: {n} brands","רשימת המותגים עודכנה: {n} מותגים","تم تحديث قائمة العلامات: {n}","Список брендов обновлён: {n}"],
+catalogUpdatedShort:["Updated.","עודכן.","تم التحديث.","Обновлено."],
+catalogLatest:["You have the latest list.","הרשימה מעודכנת.","لديك أحدث قائمة.","У вас последняя версия."],
+catalogOffline:["Couldn't connect. Try again when you're online.","אין חיבור. נסה שוב כשתהיה מחובר.","تعذّر الاتصال. حاول عند توفر الإنترنت.","Нет соединения. Попробуйте позже."],
+catalogUnset:["Online updates aren't set up yet.","עדכונים מקוונים עדיין לא הוגדרו.","التحديثات عبر الإنترنت غير مُعدّة بعد.","Онлайн-обновления ещё не настроены."],
+learnTitle:["What FixPass learned from you","מה FixPass למדה ממך","ما تعلّمه FixPass منك","Чему FixPass научился у вас"],
+learnInfo:["{a} spellings, {p} warranty periods, {w} product words. It stays on this phone.","{a} איותים, {p} תקופות אחריות, {w} מילים של מוצרים. נשמר רק בטלפון.","{a} تهجئة، {p} مدة ضمان، {w} كلمة منتج. يبقى على هذا الهاتف.","Написаний: {a}, сроков гарантии: {p}, слов: {w}. Хранится только на телефоне."],
+learnForget:["Forget what it learned","שכח את מה שנלמד","انسَ ما تعلّمه","Забыть изученное"],
+learnForgot:["Forgotten.","נמחק.","تم النسيان.","Забыто."],
+learnedAlias:["Learned: “{a}” means {c}","למדתי: ״{a}״ זה {c}","تعلّمت: «{a}» تعني {c}","Запомнил: «{a}» — это {c}"],
+learnedPeriods:["Periods from your earlier products.","תקופות לפי מוצרים קודמים שלך.","مدد من منتجاتك السابقة.","Сроки из ваших прошлых товаров."],
+payTitle:["Get FixPass Plus","שדרגו ל-FixPass Plus","احصل على FixPass Plus","Подключите FixPass Plus"],
+payWhyLimit:["The free version keeps up to {n} products. Plus has no limit.","הגרסה החינמית שומרת עד {n} מוצרים. ב-Plus אין הגבלה.","تحفظ النسخة المجانية حتى {n} منتجات. لا حدود في Plus.","Бесплатная версия хранит до {n} товаров. В Plus без ограничений."],
+payWhyReport:["The ownership report is part of Plus.","דוח הבעלות הוא חלק מ-Plus.","تقرير الممتلكات جزء من Plus.","Отчёт о ваших вещах входит в Plus."],
+payWhyGen:["More for everything you own.","יותר לכל מה שבבעלותכם.","المزيد لكل ما تملكه.","Больше возможностей для всех ваших вещей."],
+perk1:["Unlimited products","מוצרים ללא הגבלה","منتجات بلا حدود","Без ограничения товаров"],
+perk2:["Ownership report to share or print, for insurance or selling","דוח בעלות לשיתוף או הדפסה, לביטוח או למכירה","تقرير ممتلكات للمشاركة أو الطباعة، للتأمين أو البيع","Отчёт для страховки или продажи: поделиться или распечатать"],
+perk3:["Follow-up reminders for open claims","תזכורות מעקב לתביעות פתוחות","تذكيرات متابعة للمطالبات المفتوحة","Напоминания по открытым заявкам"],
+perk4:["Choose when warranty reminders arrive: 90, 60, 30 or 7 days before","בחירה מתי תגיע תזכורת: 90, 60, 30 או 7 ימים לפני","اختر موعد التذكير: قبل 90 أو 60 أو 30 أو 7 أيام","Выбор, когда напоминать: за 90, 60, 30 или 7 дней"],
+perk5:["Support an independent app with no ads","תמיכה באפליקציה עצמאית בלי פרסומות","ادعم تطبيقًا مستقلًا بلا إعلانات","Поддержите независимое приложение без рекламы"],
+planYear:["Yearly","שנתי","سنوي","На год"],planMonth:["Monthly","חודשי","شهري","На месяц"],
+perYear:["per year","לשנה","سنويًا","в год"],perMonth:["per month","לחודש","شهريًا","в месяц"],
+savePct:["Save {n}%","חיסכון של {n}%","وفّر {n}%","Экономия {n}%"],
+payContinue:["Continue","המשך","متابعة","Продолжить"],
+restore:["Restore purchases","שחזור רכישות","استعادة المشتريات","Восстановить покупки"],
+terms:["Terms of Use","תנאי שימוש","شروط الاستخدام","Условия использования"],privacy:["Privacy Policy","מדיניות פרטיות","سياسة الخصوصية","Политика конфиденциальности"],
+payLegal:["Payment is charged to your {s}. The subscription renews automatically unless cancelled at least 24 hours before the end of the period. Manage or cancel it in your account settings.","התשלום יחויב ב{s} שלך. המנוי מתחדש אוטומטית אלא אם בוטל לפחות 24 שעות לפני סוף התקופה. ניהול וביטול בהגדרות החשבון.","يُخصم المبلغ من {s}. يتجدد الاشتراك تلقائيًا ما لم يُلغَ قبل 24 ساعة على الأقل من نهاية الفترة. يمكنك إدارته أو إلغاؤه من إعدادات الحساب.","Оплата списывается с {s}. Подписка продлевается автоматически, если её не отменить минимум за 24 часа до конца периода. Управлять ею можно в настройках аккаунта."],
+storeApple:["Apple ID","חשבון ה-Apple ID","حساب Apple ID","Apple ID"],storeGoogle:["Google account","חשבון Google","حساب Google","аккаунт Google"],
+payUnavailable:["Subscriptions aren't available right now. Try again later.","מנויים לא זמינים כרגע. נסו שוב מאוחר יותר.","الاشتراكات غير متاحة حاليًا. حاول لاحقًا.","Подписки сейчас недоступны. Попробуйте позже."],
+paySetup:["Subscriptions aren't set up in this build yet.","מנויים עוד לא הוגדרו בגרסה הזו.","لم تُعدّ الاشتراكات في هذا الإصدار بعد.","Подписки в этой сборке ещё не настроены."],
+payNothing:["No earlier purchases were found.","לא נמצאו רכישות קודמות.","لم يُعثر على مشتريات سابقة.","Прошлые покупки не найдены."],
+payFail:["The purchase didn't go through. Nothing was charged.","הרכישה לא הושלמה. לא בוצע חיוב.","لم تكتمل عملية الشراء. لم يتم الخصم.","Покупка не прошла. Деньги не списаны."],
+plusOn:["Welcome to FixPass Plus!","ברוכים הבאים ל-FixPass Plus!","مرحبًا بك في FixPass Plus!","Добро пожаловать в FixPass Plus!"],
+plusDemo:["Plus unlocked for this demo. In the phone app, payment goes through the App Store or Google Play.","Plus נפתח בהדגמה. באפליקציה בטלפון התשלום עובר דרך App Store או Google Play.","تم فتح Plus في العرض التجريبي. في تطبيق الهاتف يتم الدفع عبر App Store أو Google Play.","Plus открыт в демо. В приложении оплата идёт через App Store или Google Play."],
+demoNote:["Demo: no payment is taken here.","הדגמה: לא מתבצע כאן תשלום.","عرض تجريبي: لا يتم الدفع هنا.","Демо: здесь ничего не списывается."],
+plusActive:["Plus is active. Thank you for supporting FixPass!","Plus פעיל. תודה שאתם תומכים ב-FixPass!","Plus مفعّل. شكرًا لدعمك FixPass!","Plus активен. Спасибо за поддержку FixPass!"],
+plusFree:["Free version: {c} of {n} products used.","גרסה חינמית: {c} מתוך {n} מוצרים בשימוש.","النسخة المجانية: {c} من {n} منتجات مستخدمة.","Бесплатная версия: {c} из {n} товаров."],
+upgrade:["Upgrade to Plus","שדרוג ל-Plus","الترقية إلى Plus","Перейти на Plus"],manage:["Manage subscription","ניהול המנוי","إدارة الاشتراك","Управление подпиской"],
+demoOff:["Turn off Plus (demo)","כיבוי Plus (הדגמה)","إيقاف Plus (تجريبي)","Выключить Plus (демо)"],
+report:["Ownership report","דוח בעלות","تقرير الممتلكات","Отчёт о вещах"],
+reportTitle:["FixPass ownership report","דוח בעלות – FixPass","تقرير ممتلكات FixPass","Отчёт FixPass о ваших вещах"],
+reportMade:["Created {d}","נוצר ב-{d}","أُنشئ في {d}","Создан {d}"],
+reportSummary:["{n} products · {c} parts still under warranty","{n} מוצרים · {c} חלקים עדיין באחריות","{n} منتجات · {c} قطع ما زالت مشمولة","Товаров: {n} · деталей на гарантии: {c}"],
+reportDocs:["Documents","מסמכים","المستندات","Документы"],reportClaims:["Claims","תביעות","المطالبات","Заявки"],
+reportHint:["Tap Share / save to send the report or save it as a file. On iPhone, choose Print and pinch out to save it as a PDF.","לחצו על שיתוף / שמירה כדי לשלוח את הדוח או לשמור אותו כקובץ. באייפון בחרו הדפסה והרחיבו באצבעות כדי לשמור כ-PDF.","اضغط مشاركة / حفظ لإرسال التقرير أو حفظه كملف. على iPhone اختر طباعة ثم كبّر بإصبعين لحفظه PDF.","Нажмите «Поделиться», чтобы отправить отчёт или сохранить его. На iPhone выберите «Печать» и разведите пальцы, чтобы сохранить PDF."],
+remindWhen:["When to remind","מתי להזכיר","متى يتم التذكير","Когда напоминать"],
+daysBefore:["{n} days before","{n} ימים לפני","قبل {n} يومًا","За {n} дн."],
+claimFollowLabel:["Remind me to follow up on a sent claim after 7 days","הזכר לי לעקוב אחרי תביעה שנשלחה אחרי 7 ימים","ذكّرني بمتابعة المطالبة المرسلة بعد 7 أيام","Напомнить проверить отправленную заявку через 7 дней"],
+followTitle:["Any reply on claim {r}?","יש תשובה לתביעה {r}?","هل من رد على المطالبة {r}؟","Есть ответ по заявке {r}?"],
+followBody:["{p} · {part}: it's been a week. Contact the company or update the claim's status.","{p} · {part}: עבר שבוע. פנו לחברה או עדכנו את סטטוס התביעה.","{p} · {part}: مر أسبوع. تواصل مع الشركة أو حدّث حالة المطالبة.","{p} · {part}: прошла неделя. Свяжитесь с компанией или обновите статус заявки."],
+catFound:["Found in the FixPass catalog","נמצא בקטלוג של FixPass","موجود في كتالوج FixPass","Найдено в каталоге FixPass"],
+fillIn:["Fill in the details","מילוי הפרטים","تعبئة التفاصيل","Заполнить данные"],
+addThis:["Add this product","הוספת המוצר","إضافة هذا المنتج","Добавить этот товар"],
+searchingCat:["Searching the FixPass catalog…","מחפש בקטלוג של FixPass…","جارٍ البحث في كتالوج FixPass…","Ищем в каталоге FixPass…"],
+fromCatalog:["Filled from the FixPass catalog.","מולא מהקטלוג של FixPass.","تمت التعبئة من كتالوج FixPass.","Заполнено из каталога FixPass."],
+makerSays:["Manufacturer: {w}","היצרן: {w}","الشركة المصنّعة: {w}","Производитель: {w}"],
+checkCard:["Check the periods against your warranty card.","בדקו את התקופות מול תעודת האחריות.","تحقق من المدد مقابل بطاقة الضمان.","Сверьте сроки с гарантийным талоном."],
+catalogProducts:["{n} products online","{n} מוצרים ברשת","{n} منتج على الإنترنت","{n} товаров онлайн"],
+addProductLbl:[" Add product"," הוספת מוצר"," إضافة منتج"," Добавить товар"],
+savedPhone:["Saved on this phone","נשמר בטלפון","محفوظ على الهاتف","Сохранено на телефоне"],
+settings:["Settings","הגדרות","الإعدادات","Настройки"],
+language:["Language","שפה","اللغة","Язык"],
+remindersTitle:["Reminders","תזכורות","التذكيرات","Напоминания"],
+remindLabel:["Remind me before a part's warranty ends","הזכר לי לפני שהאחריות על חלק מסתיימת","ذكّرني قبل انتهاء ضمان أي قطعة","Напоминать перед окончанием гарантии на деталь"],
+remindPhoneOnly:["Reminders work in the phone app.","התזכורות פועלות באפליקציה בטלפון.","تعمل التذكيرات في تطبيق الهاتف.","Напоминания работают в приложении на телефоне."],
+remindDenied:["Notifications are off for FixPass. Turn them on in your phone's Settings.","ההתראות כבויות עבור FixPass. הפעל אותן בהגדרות הטלפון.","الإشعارات متوقفة لـ FixPass. فعّلها من إعدادات الهاتف.","Уведомления для FixPass выключены. Включите их в настройках телефона."],
+remindCount:["{n} reminders scheduled.","נקבעו {n} תזכורות.","تمت جدولة {n} تذكيرات.","Запланировано напоминаний: {n}."],
+remindTitle:["Warranty ending soon: {p}","האחריות מסתיימת בקרוב: {p}","الضمان ينتهي قريبًا: {p}","Скоро конец гарантии: {p}"],
+remindBody:["{part} is covered until {d}. Check it and request a replacement if anything is wrong.","{part} באחריות עד {d}. בדוק אותו ובקש החלפה אם יש תקלה.","{part} مشمولة حتى {d}. افحصها واطلب الاستبدال إذا وجدت عطلًا.","{part}: гарантия до {d}. Проверьте и запросите замену, если что-то не так."],
+backupTitle:["Backup","גיבוי","النسخ الاحتياطي","Резервная копия"],
+backupHint:["Your data is saved only on this phone. Make a backup file to keep it safe or move it to a new phone, then restore it there.","הנתונים שמורים רק בטלפון הזה. צור קובץ גיבוי כדי לשמור עליהם או להעביר אותם לטלפון חדש, ושחזר אותו שם.","بياناتك محفوظة على هذا الهاتف فقط. أنشئ ملف نسخة احتياطية لحمايتها أو نقلها إلى هاتف جديد، ثم استعدها هناك.","Данные хранятся только на этом телефоне. Создайте резервную копию, чтобы не потерять их или перенести на новый телефон."],
+exportBtn:["Make backup file","יצירת קובץ גיבוי","إنشاء ملف نسخ احتياطي","Создать резервную копию"],
+importBtn:["Restore from backup","שחזור מגיבוי","الاستعادة من نسخة احتياطية","Восстановить из копии"],
+exporting:["Preparing backup…","מכין גיבוי…","جارٍ تجهيز النسخة…","Готовим копию…"],
+exportDone:["Backup ready. Save it to Files, iCloud Drive, Google Drive or email.","הגיבוי מוכן. שמור אותו ב-Files, ב-iCloud, ב-Google Drive או בדוא״ל.","النسخة جاهزة. احفظها في الملفات أو iCloud أو Google Drive أو البريد.","Копия готова. Сохраните её в «Файлы», iCloud, Google Диск или почту."],
+backupFail:["Could not make the backup. Try again.","יצירת הגיבוי נכשלה. נסה שוב.","تعذّر إنشاء النسخة. حاول مجددًا.","Не удалось создать копию. Попробуйте ещё раз."],
+importDone:["Restored {n} products.","שוחזרו {n} מוצרים.","تمت استعادة {n} منتجات.","Восстановлено товаров: {n}."],
+importFail:["This file isn't a FixPass backup.","הקובץ אינו גיבוי של FixPass.","هذا الملف ليس نسخة احتياطية من FixPass.","Это не резервная копия FixPass."],
+privacyNote:["FixPass has no account and no server. Everything you add stays on this phone.","ל-FixPass אין חשבון ואין שרת. כל מה שתוסיף נשאר בטלפון הזה.","لا يحتاج FixPass إلى حساب ولا خادم. كل ما تضيفه يبقى على هذا الهاتف.","В FixPass нет аккаунта и сервера. Всё, что вы добавляете, остаётся на телефоне."],
+shareSave:["Share / save","שיתוף / שמירה","مشاركة / حفظ","Поделиться / сохранить"],
+openWithShare:["Use Share / save to open this file in another app.","השתמש בשיתוף / שמירה כדי לפתוח את הקובץ באפליקציה אחרת.","استخدم مشاركة / حفظ لفتح الملف في تطبيق آخر.","Нажмите «Поделиться», чтобы открыть файл в другом приложении."],
+fileMissing:["This file is no longer on the phone.","הקובץ כבר לא נמצא בטלפון.","هذا الملف لم يعد على الهاتف.","Этого файла больше нет на телефоне."],
+sendRequest:["Send","שליחה","إرسال","Отправить"],
+unknownCompany:["Unknown company","חברה לא ידועה","شركة غير معروفة","Неизвестная компания"],
+/* categories (stored in English) */
+"Washing machine":["Washing machine","מכונת כביסה","غسالة","Стиральная машина"],
+"Dishwasher":["Dishwasher","מדיח כלים","غسالة صحون","Посудомоечная машина"],
+"Refrigerator":["Refrigerator","מקרר","ثلاجة","Холодильник"],
+"Oven / cooktop":["Oven / cooktop","תנור / כיריים","فرن / موقد","Духовка / варочная панель"],
+"Air conditioner":["Air conditioner","מזגן","مكيف هواء","Кондиционер"],
+"Vacuum cleaner":["Vacuum cleaner","שואב אבק","مكنسة كهربائية","Пылесос"],
+"Power tool":["Power tool","כלי עבודה חשמלי","أداة كهربائية","Электроинструмент"],
+"TV / electronics":["Other electronics","אלקטרוניקה אחרת","إلكترونيات أخرى","Другая электроника"],
+"Television":["Television","טלוויזיה","تلفاز","Телевизор"],
+"Car":["Car","רכב","سيارة","Автомобиль"],
+"Motorcycle / scooter":["Motorcycle / scooter","אופנוע / קטנוע","دراجة نارية / سكوتر","Мотоцикл / скутер"],
+"Electric bike / bicycle":["Electric bike / bicycle","אופניים / אופניים חשמליים","دراجة / دراجة كهربائية","Велосипед / электровелосипед"],
+"Smartphone":["Smartphone","סמארטפון","هاتف ذكي","Смартфон"],
+"Laptop / computer":["Laptop / computer","מחשב נייד / מחשב","حاسوب محمول / حاسوب","Ноутбук / компьютер"],
+"Tablet":["Tablet","טאבלט","جهاز لوحي","Планшет"],
+"Headphones / audio":["Headphones / audio","אוזניות / שמע","سماعات / صوتيات","Наушники / аудио"],
+"Camera":["Camera","מצלמה","كاميرا","Фотоаппарат"],
+"Game console":["Game console","קונסולת משחקים","جهاز ألعاب","Игровая приставка"],
+"Smartwatch":["Smartwatch","שעון חכם","ساعة ذكية","Смарт-часы"],
+"Printer":["Printer","מדפסת","طابعة","Принтер"],
+"Microwave":["Microwave","מיקרוגל","ميكروويف","Микроволновка"],
+"Coffee machine":["Coffee machine","מכונת קפה","آلة قهوة","Кофемашина"],
+"Dryer":["Dryer","מייבש כביסה","مجفف ملابس","Сушильная машина"],
+"Freezer":["Freezer","מקפיא","فريزر","Морозильник"],
+"Water heater / boiler":["Water heater / boiler","דוד מים","سخان مياه","Водонагреватель / бойлер"],
+"Small kitchen appliance":["Small kitchen appliance","מכשיר מטבח קטן","جهاز مطبخ صغير","Мелкая кухонная техника"],
+"Furniture":["Furniture","רהיטים","أثاث","Мебель"],
+"Mattress":["Mattress","מזרן","فرشة","Матрас"],
+"Garden equipment":["Garden equipment","ציוד גינה","معدات الحديقة","Садовая техника"],
+"Solar / inverter":["Solar / inverter","מערכת סולארית / ממיר","طاقة شمسية / عاكس","Солнечные панели / инвертор"],
+grpHome:["Home appliances","מוצרי חשמל לבית","أجهزة منزلية","Бытовая техника"],
+grpElec:["Electronics","אלקטרוניקה","إلكترونيات","Электроника"],
+grpVeh:["Vehicles","כלי רכב","مركبات","Транспорт"],
+grpHouse:["Home, garden & more","בית, גינה ועוד","المنزل والحديقة وغيرها","Дом, сад и другое"],
+ptCarWhole:["Whole car (bumper to bumper)","הרכב כולו","السيارة بالكامل","Весь автомобиль"],
+ptPowertrain:["Engine & gearbox","מנוע ותיבת הילוכים","المحرك وناقل الحركة","Двигатель и коробка передач"],
+ptRust:["Rust / corrosion","חלודה / קורוזיה","الصدأ / التآكل","Коррозия кузова"],
+ptPaint:["Paint","צבע","الطلاء","Лакокрасочное покрытие"],
+ptEvBattery:["Hybrid / EV battery","סוללת היברידי / חשמלי","بطارية الهجين / الكهربائية","Батарея гибрида / электромобиля"],
+ptVehicle:["Whole vehicle","כלי הרכב כולו","المركبة بالكامل","Всё транспортное средство"],
+ptEngine:["Engine","מנוע","المحرك","Двигатель"],
+ptFrame:["Frame","שלדה","الهيكل","Рама"],
+ptScreen:["Screen","מסך","الشاشة","Экран"],
+ptBody:["Camera body","גוף המצלמה","جسم الكاميرا","Корпус камеры"],
+ptLens:["Lens","עדשה","العدسة","Объектив"],
+ptControllers:["Controllers","בקרים","وحدات التحكم","Джойстики"],
+ptStrap:["Strap","רצועה","السوار","Ремешок"],
+ptPrintHead:["Print head","ראש הדפסה","رأس الطباعة","Печатающая головка"],
+ptMagnetron:["Magnetron","מגנטרון","المغنيترون","Магнетрон"],
+ptGrinder:["Grinder","מטחנה","المطحنة","Кофемолка"],
+ptHeatPump:["Heat pump","משאבת חום","المضخة الحرارية","Тепловой насос"],
+ptTank:["Tank","מיכל","الخزان","Бак"],
+ptElement:["Heating element","גוף חימום","عنصر التسخين","ТЭН"],
+ptUpholstery:["Upholstery","ריפוד","التنجيد","Обивка"],
+ptMechanism:["Mechanism","מנגנון","الآلية","Механизм"],
+ptStructure:["Structure","מבנה","البنية","Конструкция"],
+ptSprings:["Springs","קפיצים","النوابض","Пружины"],
+ptCover:["Cover","כיסוי","الغطاء","Чехол"],
+ptPanels:["Solar panels","פאנלים סולאריים","الألواح الشمسية","Солнечные панели"],
+ptInverter:["Inverter","ממיר","العاكس","Инвертор"],
+ptInstall:["Installation","התקנה","التركيب","Монтаж"],
+coSearchPh:["Type the company, e.g. Bosch, Volkswagen","הקלד שם חברה, למשל בוש, פולקסווגן","اكتب اسم الشركة، مثل بوش، فولكس فاجن","Компания, напр. Bosch, Volkswagen"],
+recognized:["Recognized: {c} · {k}","זוהה: {c} · {k}","تم التعرف: {c} · {k}","Распознано: {c} · {k}"],
+addNewCo:["+ Add “{n}” as a new company","+ הוספת ״{n}״ כחברה חדשה","+ إضافة «{n}» كشركة جديدة","+ Добавить «{n}» как новую компанию"],
+didYouMean:["Did you mean {c}?","האם התכוונת ל-{c}?","هل تقصد {c}؟","Вы имели в виду {c}?"],
+useIt:["Use {c}","בחירה ב-{c}","استخدم {c}","Выбрать {c}"],
+newCoWillAdd:["“{n}” isn't in the list. It will be added as a new company.","״{n}״ לא ברשימה. היא תתווסף כחברה חדשה.","«{n}» ليست في القائمة. ستُضاف كشركة جديدة.","«{n}» нет в списке. Она будет добавлена как новая компания."],
+alreadyIn:["{c} is already in the list.","{c} כבר ברשימה.","{c} موجودة في القائمة بالفعل.","{c} уже есть в списке."],
+cSells:["What do they sell?","מה הם מוכרים?","ماذا تبيع؟","Что продаёт?"],
+thSells:["What they sell","מה הם מוכרים","ماذا تبيع","Что продаёт"],
+coFilterPh:["Search companies","חיפוש חברות","ابحث عن شركة","Поиск компаний"],
+typeAuto:["Set from what you typed. You can change it.","נקבע לפי מה שהקלדת. אפשר לשנות.","تم تحديده مما كتبته. يمكنك تغييره.","Определено по введённому. Можно изменить."],
+needCompany:["Type or choose a company.","הקלד או בחר חברה.","اكتب أو اختر شركة.","Введите или выберите компанию."],
+fAllCats:["Everything they sell","כל סוגי המוצרים","كل أنواع المنتجات","Все категории"],
+fAllSrc:["All companies","כל החברות","كل الشركات","Все компании"],
+fDir:["From the list","מהרשימה","من القائمة","Из справочника"],
+fMineAdded:["Added by me","שהוספתי","أضفتها أنا","Добавленные мной"],
+fMine:["Only companies I bought from","רק חברות שקניתי מהן","فقط الشركات التي اشتريت منها","Только где я покупал"],
+fClear:["Clear filters","ניקוי סינון","مسح الفلاتر","Сбросить фильтры"],
+fCount:["{n} of {t}","{n} מתוך {t}","{n} من {t}","{n} из {t}"],
+noCoMatch:["No companies match.","אין חברות מתאימות.","لا توجد شركات مطابقة.","Компании не найдены."],
+"Other":["Other","אחר","أخرى","Другое"],
+/* template parts */
+ptWhole:["Whole appliance","המכשיר כולו","الجهاز بالكامل","Весь прибор"],
+ptMotor:["Motor","מנוע","المحرك","Мотор"],
+ptDrum:["Drum","תוף","الحوض","Барабан"],
+ptBoard:["Electronics board","כרטיס אלקטרוני","اللوحة الإلكترونية","Электронная плата"],
+ptTub:["Stainless steel tub","גוף נירוסטה","حوض الستانلس","Бак из нержавеющей стали"],
+ptPump:["Pump","משאבה","المضخة","Насос"],
+ptCompressor:["Compressor","מדחס","الضاغط","Компрессор"],
+ptElectronics:["Electronics","אלקטרוניקה","الإلكترونيات","Электроника"],
+ptHeating:["Heating elements","גופי חימום","عناصر التسخين","Нагревательные элементы"],
+ptGlass:["Glass top","משטח זכוכית","السطح الزجاجي","Стеклянная поверхность"],
+ptBattery:["Battery","סוללה","البطارية","Аккумулятор"],
+ptTool:["Whole tool","הכלי כולו","الأداة بالكامل","Весь инструмент"],
+ptCharger:["Charger","מטען","الشاحن","Зарядное устройство"],
+ptDevice:["Whole device","המכשיר כולו","الجهاز بالكامل","Всё устройство"],
+ptPanel:["Panel","מסך","الشاشة","Панель"],
+ptRemote:["Remote","שלט","جهاز التحكم","Пульт"],
+ptProduct:["Whole product","המוצר כולו","المنتج بالكامل","Весь товар"],
+/* stored labels */
+"Warranty card":["Warranty card","תעודת אחריות","بطاقة الضمان","Гарантийный талон"],
+"Receipt":["Receipt","קבלה","الإيصال","Чек"],
+"QA certificate":["QA certificate","תעודת איכות","شهادة الجودة","Сертификат качества"],
+"Manual":["Manual","מדריך","الدليل","Инструкция"],
+"User manual":["User manual","מדריך למשתמש","دليل المستخدم","Руководство пользователя"],
+"Warranty terms":["Warranty terms","תנאי אחריות","شروط الضمان","Условия гарантии"],
+"Support page":["Support page","דף שירות","صفحة الدعم","Страница поддержки"],
+"QA / certificate":["QA / certificate","תעודת איכות","الجودة / الشهادة","Сертификат качества"],
+"Spare parts":["Spare parts","חלקי חילוף","قطع الغيار","Запчасти"],
+"Draft":["Draft","טיוטה","مسودة","Черновик"],
+"Sent":["Sent","נשלחה","أُرسلت","Отправлена"],
+"In review":["In review","בבדיקה","قيد المراجعة","На рассмотрении"],
+"Approved":["Approved","אושרה","مقبولة","Одобрена"],
+"Replaced":["Replaced","הוחלף","تم الاستبدال","Заменено"],
+"Rejected":["Rejected","נדחתה","مرفوضة","Отклонена"]
+};
+let lang="en",LI=0;
+function t(k,v){const row=D[k];let s=row?(row[LI]||row[0]):k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s}
+function setLang(l,fromStore){if(!LANGS.includes(l))l="en";lang=l;LI=LANGS.indexOf(l);
+  document.documentElement.lang=l;document.documentElement.dir=RTL.has(l)?"rtl":"ltr";$("#langSel").value=l;
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+  try{localStorage.setItem("pg-lang",l)}catch(e){}
+  if(!fromStore)saveSettings();
+  fillCountrySelect();
+  if(stateKey)setState(stateKey);if(noticeKey)showNotice(noticeKey);
+  render();
+  if($("#productDlg").open){drawParts();drawLinks();drawDocs();$("#pdTitle").textContent=t(editingProduct?"editProduct":"addProduct");$("#delProductBtn").textContent=t("deleteProduct");fillCatSelect(true)}
+  if($("#claimDlg").open)fillClaimDialog();
+  if($("#settingsDlg").open)scheduleReminders(false);
+  if(typeof updatePlusUI==="function"&&document.getElementById("plusBtn"))updatePlusUI();
+  if($("#payDlg").open)openPay(payReason);
+}
+
+/* ---------- customer country ---------- */
+const COUNTRIES=["IL","PS","JO","EG","AE","SA","TR","CY","GR","US","CA","MX","BR","AR","GB","IE","FR","DE","NL","BE","LU","CH","AT","IT","ES","PT","PL","CZ","SK","HU","RO","BG","UA","RU","BY","MD","GE","AM","AZ","KZ","UZ","SE","NO","DK","FI","EE","LV","LT","MA","TN","ZA","IN","CN","JP","KR","TH","AU","NZ"];
+let country="";
+function countryName(c){try{return new Intl.DisplayNames([LANGS[LI]],{type:"region"}).of(c)}catch(e){return c}}
+function fillCountrySelect(){const sel=$("#countrySel");if(!sel)return;const list=COUNTRIES.map(c=>[c,countryName(c)]).sort((a,b)=>a[1].localeCompare(b[1],LOCALES[LI]));
+  sel.innerHTML=`<option value="">${esc(t("chooseCountry"))}</option>`+list.map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join("");sel.value=country;sel.setAttribute("aria-label",t("country"))}
+function guessCountry(){try{if(/Jerusalem|Tel_Aviv/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))return"IL"}catch(e){}const m=(navigator.language||"").match(/-([A-Z]{2})$/i);const c=m?m[1].toUpperCase():"";return COUNTRIES.includes(c)?c:""}
+function setCountry(c,fromStore){country=COUNTRIES.includes(c)?c:"";$("#countrySel").value=country;try{localStorage.setItem("pg-country",country)}catch(e){}if(!fromStore)saveSettings();if($("#claimDlg").open)$("#clLetter").textContent=letter();if($("#detailDlg").open)openDetail(detailId)}
+function saveSettings(){if(!persistent)return;const cur=items.get("settings");if(cur&&cur.lang===lang&&cur.country===country)return;save({...(cur||{}),id:"settings",kind:"settings",lang,country})}
+
+/* ---------- data ---------- */
+const CATS={wm:"Washing machine",dw:"Dishwasher",fr:"Refrigerator",ov:"Oven / cooktop",ac:"Air conditioner",vc:"Vacuum cleaner",pt:"Power tool",tv:"Television",el:"TV / electronics",car:"Car",moto:"Motorcycle / scooter",bike:"Electric bike / bicycle",ph:"Smartphone",lap:"Laptop / computer",tab:"Tablet",aud:"Headphones / audio",cam:"Camera",gc:"Game console",sw:"Smartwatch",pr:"Printer",mw:"Microwave",cof:"Coffee machine",dry:"Dryer",frz:"Freezer",wh:"Water heater / boiler",sk:"Small kitchen appliance",fur:"Furniture",mat:"Mattress",gar:"Garden equipment",sol:"Solar / inverter",oth:"Other"};
+/* name, website domain ("" if unsure), what they sell, other spellings incl. Hebrew / Russian / Arabic */
+const BRANDS=[
+["Bosch","bosch-home.com","wm dw fr ov dry vc pt sk","בוש|бош|بوش"],["Siemens","siemens-home.bsh-group.com","wm dw fr ov dry","סימנס|сименс|سيمنس"],
+["Samsung","samsung.com","tv ph wm fr tab ac sw aud mw","סמסונג|самсунг|سامسونج"],["LG","lg.com","tv wm fr ac dry mw","אל ג'י|элджи|ال جي"],
+["Electrolux","electrolux.com","wm dw fr ov dry vc","אלקטרולוקס|электролюкс|إلكترولوكس"],["AEG","aeg.com","wm dw ov dry",""],
+["Miele","miele.com","wm dw ov dry vc cof","מילה|миле|ميلي"],["Whirlpool","whirlpool.com","wm fr dw mw","ווירלפול|вирпул|ويرلبول"],
+["Beko","beko.com","wm fr dw dry","בקו|беко|بيكو"],["Haier","haier.com","wm fr ac frz","האייר|хайер|هاير"],
+["Gorenje","gorenje.com","wm fr ov dry","גורניה|горенье"],["Smeg","smeg.com","fr ov sk cof","סמג|смег"],
+["Hisense","hisense.com","tv fr ac","הייסנס|хайсенс|هايسنس"],["TCL","tcl.com","tv ph ac",""],
+["Philips","philips.com","tv sk cof aud vc","פיליפס|филипс|فيليبس"],["Sony","sony.com","tv gc aud cam ph","סוני|сони|سوني|playstation"],
+["Panasonic","panasonic.com","tv cam mw ac","פנסוניק|панасоник|باناسونيك"],["Sharp","","tv mw ac","שארפ|шарп"],["Toshiba","","tv lap ac","טושיבה|тошиба"],
+["Apple","apple.com","ph lap tab sw aud","אפל|эппл|ابل|iphone|ipad|macbook"],["Xiaomi","mi.com","ph tv vc bike sw tab","שיאומי|сяоми|شاومي"],
+["Huawei","huawei.com","ph lap tab sw","וואווי|хуавей|هواوي"],["Google","","ph","pixel|גוגל"],["OnePlus","oneplus.com","ph",""],["Oppo","oppo.com","ph",""],
+["Motorola","motorola.com","ph","מוטורולה|моторола"],["Nokia","nokia.com","ph","נוקיה|нокиа"],["Lenovo","lenovo.com","lap tab","לנובו|леново|لينوفو"],
+["HP","hp.com","lap pr","hewlett packard"],["Dell","dell.com","lap","דל|делл"],["Asus","asus.com","lap ph","אסוס|асус"],["Acer","acer.com","lap","אייסר|асер"],
+["MSI","msi.com","lap",""],["Microsoft","microsoft.com","gc lap tab","מיקרוסופט|майкрософт|xbox|surface"],["Nintendo","nintendo.com","gc","נינטנדו|нинтендо"],
+["Canon","","cam pr","קנון|кэнон|كانون"],["Nikon","nikon.com","cam","ניקון|никон"],["Epson","epson.com","pr","אפסון|эпсон"],["Brother","brother.com","pr",""],
+["JBL","jbl.com","aud",""],["Bose","bose.com","aud","בוז|боуз"],["Sennheiser","sennheiser.com","aud",""],["Garmin","garmin.com","sw","גרמין|гармин"],
+["Dyson","dyson.com","vc sk","דייסון|дайсон|دايسون"],["iRobot","irobot.com","vc","roomba"],["Roborock","roborock.com","vc",""],
+["Tefal","tefal.com","sk cof vc","טפאל|тефаль|تيفال"],["De'Longhi","delonghi.com","cof sk ac","דלונגי|делонги|ديلونجي"],["Nespresso","nespresso.com","cof","נספרסו|неспрессо"],
+["Kenwood","kenwoodworld.com","sk","קנווד|кенвуд"],["KitchenAid","kitchenaid.com","sk",""],["Breville","breville.com","cof sk",""],["Ninja","","sk",""],["Braun","braun.com","sk",""],
+["Makita","makita.com","pt gar","מקיטה|макита"],["DeWalt","dewalt.com","pt","דיוולט|девольт"],["Milwaukee","milwaukeetool.com","pt",""],
+["Black+Decker","blackanddecker.com","pt gar sk","black and decker"],["Ryobi","","pt gar",""],["Einhell","einhell.com","pt gar",""],
+["Husqvarna","husqvarna.com","gar",""],["Stihl","stihl.com","gar","שטיל|штиль"],
+["Electra","","ac wm fr tv","אלקטרה"],["Tadiran","","ac","תדיראן"],["Tornado","","ac","טורנדו"],["Daikin","daikin.com","ac","דייקין|дайкин"],
+["Mitsubishi Electric","","ac tv",""],["Gree","gree.com","ac",""],["IKEA","ikea.com","fur mat","איקאה|икеа|ايكيا"],["Tempur","tempur.com","mat",""],
+["SolarEdge","solaredge.com","sol",""],["Ariston","ariston.com","wh","אריסטון|аристон"],["Chromagen","","wh","כרומגן"],
+["Volkswagen","volkswagen.com","car","פולקסווגן|פולקסוואגן|фольксваген|فولكس فاجن|vw"],["Toyota","toyota.com","car","טויוטה|тойота|تويوتا"],
+["Hyundai","hyundai.com","car","יונדאי|хендай|хёндэ|هيونداي"],["Kia","kia.com","car","קיה|киа|كيا"],["Mazda","mazda.com","car","מאזדה|мазда|مازدا"],
+["Skoda","skoda-auto.com","car","סקודה|шкода|سكودا"],["SEAT","seat.com","car","סיאט|сеат"],["Cupra","","car",""],["Audi","audi.com","car","אאודי|ауди|أودي"],
+["BMW","bmw.com","car moto","ב.מ.וו|במוו|бмв|بي ام دبليو"],["Mercedes-Benz","mercedes-benz.com","car","מרצדס|мерседес|مرسيدس|mercedes"],
+["Honda","honda.com","car moto gar","הונדה|хонда|هوندا"],["Nissan","","car","ניסאן|ниссан|نيسان"],["Mitsubishi Motors","","car","מיצובישי|мицубиси|ميتسوبيشي|mitsubishi"],
+["Suzuki","","car moto","סוזוקי|сузуки|سوزوكي"],["Subaru","","car","סובארו|субару"],["Ford","ford.com","car","פורד|форд|فورد"],["Chevrolet","chevrolet.com","car","שברולט|шевроле|شيفروليه"],
+["Renault","renault.com","car","רנו|рено|رينو"],["Peugeot","peugeot.com","car moto","פיג'ו|פיז'ו|пежо|بيجو"],["Citroën","citroen.com","car","סיטרואן|ситроен|ستروين"],
+["Opel","opel.com","car","אופל|опель|أوبل"],["Fiat","fiat.com","car","פיאט|фиат|فيات"],["Volvo","volvocars.com","car","וולוו|вольво|فولفو"],
+["Tesla","tesla.com","car sol","טסלה|тесла|تسلا"],["BYD","byd.com","car",""],["Geely","","car","ג'ילי|джили"],["Chery","","car","צ'רי|чери"],["MG","","car",""],
+["Lexus","lexus.com","car","לקסוס|лексус|لكزس"],["Porsche","porsche.com","car","פורשה|порше|بورش"],["Jeep","jeep.com","car","ג'יפ|джип|جيب"],
+["Dacia","dacia.com","car","דאצ'יה|дачия"],["Land Rover","landrover.com","car","לנד רובר|ленд ровер"],["Jaguar","jaguar.com","car","יגואר|ягуар"],
+["Yamaha","","moto","ימאהה|ямаха|ياماها"],["Piaggio","piaggio.com","moto","vespa|פיאג'ו|веспа"],["Harley-Davidson","harley-davidson.com","moto","הארלי|харлей"],
+["KTM","ktm.com","moto",""],["Ducati","ducati.com","moto","דוקאטי|дукати"],["Segway-Ninebot","segway.com","bike moto","segway|ninebot|סגוויי"],
+["Giant","","bike",""],["Trek","trekbikes.com","bike",""]
+];
+const slug=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+let DIRECTORY=BRANDS.map(([name,dom,cats,al])=>({id:"dir:"+slug(name),name,website:dom?"https://"+(dom.split(".").length>2?dom:"www."+dom):"",cats:cats.split(" ").map(c=>CATS[c]),aliases:al?al.split("|"):[]}));
+const TEMPLATES={
+ "Washing machine":[["ptWhole",24],["ptMotor",120],["ptDrum",60],["ptBoard",24]],
+ "Dryer":[["ptWhole",24],["ptMotor",120],["ptHeatPump",60]],
+ "Dishwasher":[["ptWhole",24],["ptTub",120],["ptPump",24]],
+ "Refrigerator":[["ptWhole",24],["ptCompressor",120],["ptElectronics",24]],
+ "Freezer":[["ptWhole",24],["ptCompressor",120]],
+ "Oven / cooktop":[["ptWhole",24],["ptHeating",24],["ptGlass",12]],
+ "Microwave":[["ptWhole",24],["ptMagnetron",60]],
+ "Air conditioner":[["ptWhole",36],["ptCompressor",60]],
+ "Vacuum cleaner":[["ptWhole",24],["ptMotor",60],["ptBattery",12]],
+ "Coffee machine":[["ptWhole",24],["ptPump",24],["ptGrinder",24]],
+ "Small kitchen appliance":[["ptWhole",24],["ptMotor",24]],
+ "Water heater / boiler":[["ptWhole",24],["ptTank",60],["ptElement",12]],
+ "Television":[["ptDevice",24],["ptPanel",24],["ptRemote",6]],
+ "Smartphone":[["ptDevice",12],["ptBattery",12],["ptScreen",12]],
+ "Laptop / computer":[["ptDevice",12],["ptBattery",12],["ptScreen",12],["ptCharger",12]],
+ "Tablet":[["ptDevice",12],["ptBattery",12]],
+ "Headphones / audio":[["ptDevice",12],["ptBattery",12]],
+ "Camera":[["ptBody",24],["ptLens",24],["ptBattery",12]],
+ "Game console":[["ptDevice",12],["ptControllers",6]],
+ "Smartwatch":[["ptDevice",12],["ptBattery",12],["ptStrap",6]],
+ "Printer":[["ptDevice",12],["ptPrintHead",12]],
+ "TV / electronics":[["ptDevice",24],["ptBattery",12]],
+ "Car":[["ptCarWhole",36],["ptPowertrain",60],["ptRust",144],["ptPaint",36],["ptEvBattery",96]],
+ "Motorcycle / scooter":[["ptVehicle",24],["ptEngine",24],["ptBattery",12]],
+ "Electric bike / bicycle":[["ptFrame",60],["ptMotor",24],["ptBattery",24]],
+ "Power tool":[["ptTool",24],["ptBattery",24],["ptCharger",12]],
+ "Garden equipment":[["ptWhole",24],["ptEngine",24],["ptBattery",24]],
+ "Furniture":[["ptFrame",60],["ptUpholstery",24],["ptMechanism",24]],
+ "Mattress":[["ptStructure",120],["ptSprings",120],["ptCover",24]],
+ "Solar / inverter":[["ptPanels",300],["ptInverter",120],["ptInstall",60]],
+ "Other":[["ptProduct",24]]
+};
+const CAT_GROUPS=[["grpHome",["Washing machine","Dryer","Dishwasher","Refrigerator","Freezer","Oven / cooktop","Microwave","Air conditioner","Vacuum cleaner","Coffee machine","Small kitchen appliance","Water heater / boiler"]],["grpElec",["Television","Smartphone","Laptop / computer","Tablet","Headphones / audio","Camera","Game console","Smartwatch","Printer","TV / electronics"]],["grpVeh",["Car","Motorcycle / scooter","Electric bike / bicycle"]],["grpHouse",["Power tool","Garden equipment","Furniture","Mattress","Solar / inverter","Other"]]];
+/* words in a product name that tell its type, in all four languages */
+const KEYWORDS={"Television":"tv television טלוויזיה טלויזיה телевизор تلفاز تلفزيون oled qled","Car":"car auto רכב מכונית машина автомобиль سيارة suv sedan","Motorcycle / scooter":"motorcycle motorbike scooter אופנוע קטנוע мотоцикл скутер","Electric bike / bicycle":"bike bicycle ebike אופניים велосипед электровелосипед دراجة","Smartphone":"phone smartphone iphone galaxy טלפון סמארטפון телефон смартфон هاتف جوال","Laptop / computer":"laptop notebook computer pc macbook מחשב ноутбук компьютер حاسوب لابتوب","Tablet":"tablet ipad טאבלט планшет تابلت","Headphones / audio":"headphones earbuds airpods speaker soundbar אוזניות רמקול наушники колонка سماعات","Camera":"camera מצלמה камера фотоаппарат كاميرا","Game console":"playstation xbox console קונסולה приставка بلايستيشن","Smartwatch":"watch smartwatch שעון часы ساعة","Printer":"printer מדפסת принтер طابعة","Microwave":"microwave מיקרוגל микроволновка ميكروويف","Coffee machine":"coffee espresso קפה кофемашина قهوة","Dryer":"dryer מייבש сушилка сушильная مجفف","Freezer":"freezer מקפיא морозильник فريزر","Refrigerator":"fridge refrigerator מקרר холодильник ثلاجة","Washing machine":"washer washing כביסה стиральная غسالة","Dishwasher":"dishwasher מדיח посудомоечная صحون","Oven / cooktop":"oven cooktop hob stove תנור כיריים духовка плита فرن","Air conditioner":"conditioner aircon מזגן кондиционер مكيف","Vacuum cleaner":"vacuum שואב пылесос مكنسة","Power tool":"drill screwdriver מקדחה מברגה дрель шуруповерт مثقاب","Water heater / boiler":"boiler heater דוד бойлер водонагреватель سخان","Small kitchen appliance":"blender mixer toaster kettle airfryer בלנדר מיקסר קומקום טוסטר блендер чайник خلاط","Furniture":"sofa couch table chair wardrobe ספה שולחן כיסא ארון диван стол шкаф كنبة","Mattress":"mattress מזרן матрас فرشة","Garden equipment":"mower trimmer chainsaw מכסחה газонокосилка جزازة","Solar / inverter":"solar inverter סולארי ממיר солнечные شمسي"};
+const STATUSES=["Draft","Sent","In review","Approved","Replaced","Rejected"];
+const OPEN=new Set(["Draft","Sent","In review","Approved"]);
+const DOC_TYPES=["Warranty card","Receipt","QA certificate","Manual","Other"];
+const LINK_TYPES=["User manual","Warranty terms","Support page","QA / certificate","Spare parts","Other"];
+const tv=v=>D[v]?t(v):v; /* translate a stored English label, leave user text alone */
+
+let items=new Map(),persistent=false,editingProduct=null,editingCompany=null,claimCtx=null,draftParts=[],draftDocs=[],draftLinks=[],detailId=null,stateKey="connecting",noticeKey="",catTouched=false,companyFromProduct=false,scanTarget=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,"0");
+function today(){const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parse(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function fmt(s){if(!s)return"—";return parse(s).toLocaleDateString(LOCALES[LI],{day:"numeric",month:"short",year:"numeric"})}
+function shiftMonths(s,n){const d=parse(s);const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function coverage(p,part){const end=shiftMonths(p.purchaseDate,Number(part.months)||0);const total=parse(end)-parse(p.purchaseDate);const left=Math.round((parse(end)-parse(today()))/864e5);const pct=total>0?Math.max(0,Math.min(100,left*864e5/total*100)):0;const st=left<0?"bad":left<=60?"warn":"ok";return{end,left,pct,st}}
+function leftLabel(c){return c.left<0?t("expired"):c.left<=60?t("daysLeft",{n:c.left}):c.left>=365?t("yrMoLeft",{y:Math.floor(c.left/365),m:Math.floor(c.left%365/30)}):t("moLeft",{m:Math.floor(c.left/30)})}
+const all=k=>[...items.values()].filter(x=>x.kind===k);
+const companies=()=>{const L=(items.get("learned")||{}).aliases||{};return[...DIRECTORY.map(c=>({...c,builtin:true})),...all("company")].map(c=>{let o=c;if(L[c.id])o={...o,aliases:[...(o.aliases||[]),...L[c.id]]};const cc=o.contacts&&o.contacts[country];if(cc)o={...o,email:cc.email||o.email,phone:cc.phone||o.phone,website:/^https:\/\//.test(cc.website||"")?cc.website:o.website};return o})};
+const companyOf=key=>companies().find(c=>c.id===key)||{name:t("unknownCompany")};
+function exampleProduct(){return{id:"example",kind:"product",example:true,name:t("exampleName"),category:"Washing machine",companyKey:"dir:bosch",model:"WGG24400IL",serial:"FD 1234 56789",store:"",purchaseDate:shiftMonths(today(),-20),parts:[{id:"a",name:t("ptWhole"),months:24},{id:"b",name:t("ptMotor"),months:120},{id:"c",name:t("ptDrum"),months:60},{id:"d",name:t("ptBoard"),months:18}],docs:[],links:[]}}
+
+/* ---------- storage: everything stays on this phone (IndexedDB) ---------- */
+let idb=null;
+function idbOpen(){return new Promise((ok,bad)=>{const r=indexedDB.open("fixpass",1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("items"))d.createObjectStore("items",{keyPath:"id"});if(!d.objectStoreNames.contains("files"))d.createObjectStore("files")};r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)})}
+function tx(store,mode,fn){return new Promise((ok,bad)=>{const t_=idb.transaction(store,mode);const s=t_.objectStore(store);const r=fn(s);t_.oncomplete=()=>ok(r&&r.result);t_.onerror=()=>bad(t_.error)})}
+const putItem=o=>tx("items","readwrite",s=>s.put(o));
+const delItem=id=>tx("items","readwrite",s=>s.delete(id));
+const allItems=()=>tx("items","readonly",s=>s.getAll());
+const putFile=(id,rec)=>tx("files","readwrite",s=>s.put(rec,id));
+const getFile=id=>tx("files","readonly",s=>s.get(id));
+const delFile=id=>tx("files","readwrite",s=>s.delete(id));
+async function save(obj){items.set(obj.id,obj);if(obj.kind!=="settings"&&obj.kind!=="learned")render();
+  try{await putItem(JSON.parse(JSON.stringify(obj)));setState("savedPhone")}catch(e){setState("notSaved");showNotice("nSaveFail")}}
+async function remove(id){const old=items.get(id);items.delete(id);render();
+  try{await delItem(id);if(old&&old.kind==="product"){for(const d of old.docs||[])if(d.fileId)await delFile(d.fileId);scheduleReminders(false)}}catch(e){showNotice("nSaveFail")}}
+function setState(k){stateKey=k;$("#saveState").textContent=t(k)}
+function showNotice(k){noticeKey=k;const n=$("#notice");n.textContent=k?t(k):"";n.hidden=!k}
+
+async function init(){
+  loadCachedCatalog();
+  let l="";try{l=localStorage.getItem("pg-lang")||""}catch(e){}
+  if(!l){const nl=(navigator.language||"en").slice(0,2);l=LANGS.includes(nl)?nl:"en"}
+  setLang(l,true);
+  let c="";try{c=localStorage.getItem("pg-country")||""}catch(e){}setCountry(c||guessCountry(),true);
+  try{
+    idb=await idbOpen();persistent=true;
+    (await allItems()).forEach(x=>items.set(x.id,x));
+    const st=items.get("settings");
+    if(st&&st.country!==undefined&&st.country!==country)setCountry(st.country,true);
+    if(st&&st.lang&&st.lang!==lang)setLang(st.lang,true);else render();
+    if(!st)saveSettings();
+    setState("savedPhone");
+  }catch(e){showNotice("nFail");setState("notSaved");render()}
+  updatePlusUI();refreshPlus();
+  updateCatalog(false).then(r=>{if(r==="updated")toast(t("catalogUpdated",{n:catalogInfo.brands}))});
+}
+
+/* ---------- look & feel ---------- */
+const ICONS={
+washer:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M7 6.5h2"/>',
+fridge:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 10h12M9 6v2M9 13v3"/>',
+oven:'<rect x="3.5" y="4" width="17" height="16" rx="2"/><rect x="6.5" y="10" width="11" height="7" rx="1"/><path d="M7 7h.01M10 7h.01M13 7h.01"/>',
+ac:'<rect x="2.5" y="5" width="19" height="8" rx="2"/><path d="M6 10h12M8 16.5c0 1.5-1 2-1 3M12 16.5c0 1.5-1 2-1 3M16 16.5c0 1.5-1 2-1 3"/>',
+vacuum:'<path d="M8 3v12"/><path d="M4 19.5a3.5 3.5 0 0 1 3.5-3.5h5l4 3.5z"/><circle cx="16.5" cy="7.5" r="3.5"/><path d="M8 5h5"/>',
+tv:'<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',
+phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+laptop:'<rect x="4.5" y="5" width="15" height="10" rx="1.5"/><path d="M2.5 18.5h19"/>',
+tablet:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M11 18.5h2"/>',
+headphones:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+camera:'<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+console:'<path d="M7 8h10a4 4 0 0 1 4 4.5l-.6 3.4a2.4 2.4 0 0 1-4.3 1L15 15H9l-1.1 1.9a2.4 2.4 0 0 1-4.3-1L3 12.5A4 4 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/>',
+watch:'<rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.5 9.5 2.5h5l.5 4M9 17.5l.5 4h5l.5-4M12 10v2.5l1.5 1"/>',
+printer:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+coffee:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1 1 1.5 1 2.5M11.5 3.5c0 1 1 1.5 1 2.5"/>',
+heater:'<rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 9c-1.5 2-2 3-2 4a2 2 0 0 0 4 0c0-1-.5-2-2-4z"/>',
+blender:'<path d="M8 3h8l-1 11H9L8 3z"/><rect x="7" y="14" width="10" height="7" rx="1.5"/>',
+car:'<path d="M5 16.5h14M3.5 16.5v-3.2a2 2 0 0 1 .6-1.4L6 10l1.6-3.7A2 2 0 0 1 9.4 5h5.2a2 2 0 0 1 1.8 1.3L18 10l1.9 1.9a2 2 0 0 1 .6 1.4v3.2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M6 10h12"/>',
+moto:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h6l3.5 7M9 9 7.5 6H5.5M15 9l-3 7"/>',
+tool:'<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.5-.5-.5-2.5 2.6-2.6z"/>',
+garden:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/>',
+sofa:'<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3v-5z"/><path d="M5 18v2M19 18v2"/>',
+mattress:'<rect x="2.5" y="8" width="19" height="8" rx="2"/><path d="M2.5 12h19M6 16v2M18 16v2"/>',
+solar:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+box:'<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
+clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>'};
+const CAT_ICON={"Washing machine":"washer","Dryer":"washer","Dishwasher":"washer","Refrigerator":"fridge","Freezer":"fridge","Oven / cooktop":"oven","Microwave":"oven","Air conditioner":"ac","Vacuum cleaner":"vacuum","Coffee machine":"coffee","Small kitchen appliance":"blender","Water heater / boiler":"heater","Television":"tv","Smartphone":"phone","Laptop / computer":"laptop","Tablet":"tablet","Headphones / audio":"headphones","Camera":"camera","Game console":"console","Smartwatch":"watch","Printer":"printer","TV / electronics":"tv","Car":"car","Motorcycle / scooter":"moto","Electric bike / bicycle":"moto","Power tool":"tool","Garden equipment":"garden","Furniture":"sofa","Mattress":"mattress","Solar / inverter":"solar","Other":"box"};
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]||ICONS.box}</svg>`;
+const catGroup=c=>{const i=CAT_GROUPS.findIndex(([,cs])=>cs.includes(c));return "g"+(i<0?3:i)};
+const catTile=(c,cls)=>`<div class="${cls||"cico"} ${catGroup(c)}">${icon(CAT_ICON[c]||"box")}</div>`;
+const reduceMotion=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countTo(el,n){const from=+el.dataset.v||0;el.dataset.v=n;if(reduceMotion()||from===n){el.textContent=n;return}
+  const t0=performance.now(),d=700;const step=now=>{const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(n-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+let toastTimer=null;
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),2400)}
+function greeting(){const hr=new Date().getHours();return t(hr<5?"gNight":hr<12?"gMorning":hr<18?"gAfternoon":"gEvening")}
+function priceValue(s){const m=String(s||"").replace(/[ ,]/g,"").match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):0}
+function priceSymbol(){const p=all("product").find(x=>/[^\d\s.,]/.test(x.price||""));const m=p&&p.price.match(/[^\d\s.,]+/);return m?m[0]:(country==="IL"?"₪":"")}
+let firstRender=true;
+
+/* ---------- main views ---------- */
+function render(){
+  const prods=all("product"),claims=all("claim"),open=claims.filter(c=>OPEN.has(c.status));
+  $("#nProducts").textContent=prods.length||"";$("#nCompanies").textContent=all("company").length||"";$("#nClaims").textContent=open.length||"";
+  let cov=0,soon=0,total=0,value=0;const att=[];
+  prods.forEach(p=>{let any=false;(p.parts||[]).forEach(pt=>{const c=coverage(p,pt);total++;if(c.left>=0){cov++;any=true}
+    if(c.left>=0&&c.left<=60){soon++;att.push({p,pt,c})}});if(any)value+=priceValue(p.price)});
+  countTo($("#sProducts"),prods.length);countTo($("#sCovered"),cov);countTo($("#sSoon"),soon);countTo($("#sClaims"),open.length);
+  const pct=total?Math.round(cov/total*100):0;
+  $("#ringFg").style.strokeDashoffset=String(263.9*(1-pct/100));$("#ringTxt").textContent=pct+"%";
+  $("#greet").textContent=greeting();
+  $("#heroTitle").textContent=!prods.length?t("heroEmpty"):cov===total?t("heroAll"):t("heroSome",{n:cov,t:total});
+  $("#heroSub").textContent=!prods.length?t("heroEmptySub"):value?t("heroValue",{v:priceSymbol()+" "+Math.round(value).toLocaleString(LOCALES[LI])}):t("heroProducts",{n:prods.length});
+  att.sort((a,b)=>a.c.left-b.c.left);
+  const chips=att.map(a=>`<button type="button" class="att warn" data-detail="${esc(a.p.id)}">${catTile(a.p.category,"ic")}<div><b>${esc(a.p.name)} · ${esc(a.pt.name)}</b><span>${esc(t("daysLeft",{n:a.c.left}))}</span></div></button>`)
+    .concat(open.map(c=>{const p=items.get(c.productId);return p?`<button type="button" class="att claim" data-detail="${esc(p.id)}"><div class="ic g0">${icon("clip")}</div><div><b>${esc(c.ref)} · ${esc(c.partName)}</b><span>${esc(tv(c.status))}</span></div></button>`:""}));
+  $("#attention").innerHTML=chips.length?chips.join(""):prods.length?`<div class="att good"><div class="ic g0">${icon("check")}</div><div><b>${esc(t("allGood"))}</b><span>${esc(t("allGoodSub"))}</span></div></div>`:"";
+  $("#attention").hidden=!$("#attention").innerHTML;
+  renderCompanyFilter();renderProducts();renderCompanies();renderClaims();
+  const dd=$("#detailDlg");if(dd.open){if(items.has(detailId))openDetail(detailId);else dd.close()}
+}
+function renderCompanyFilter(){const sel=$("#fCompany"),cur=sel.value;const used=[...new Set(all("product").map(p=>p.companyKey))];
+  sel.innerHTML=`<option value="">${esc(t("allCompanies"))}</option>`+used.map(k=>`<option value="${esc(k)}">${esc(companyOf(k).name)}</option>`).join("");sel.value=used.includes(cur)?cur:""}
+function docChips(p,co){return[...(p.links||[]).map(l=>`<a class="doc" href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(tv(l.label))}</b>${esc(co.name)}</a>`),...(p.docs||[]).map(d=>`<button type="button" class="doc" data-openfile="${esc(d.fileId||"")}"><b>${esc(tv(d.label))}</b>${esc(d.name)}</button>`)].join("")}
+function productCard(p){
+  const co=companyOf(p.companyKey);const claims=all("claim").filter(c=>c.productId===p.id&&OPEN.has(c.status));
+  const covs=(p.parts||[]).map(pt=>coverage(p,pt));const live=covs.filter(c=>c.left>=0).length,warnN=covs.filter(c=>c.left>=0&&c.left<=60).length;
+  const health=!covs.length?"":live===0?`<span class="health bad">${esc(t("expired"))}</span>`:warnN?`<span class="health warn">${esc(t("hEnding",{n:warnN}))}</span>`:`<span class="health ok">${esc(t("hCovered",{n:live,t:covs.length}))}</span>`;
+  const parts=(p.parts||[]).map((pt,i)=>{const c=covs[i];const open=claims.find(cl=>cl.partId===pt.id);
+    return `<div class="part"><div class="nm">${esc(pt.name)} <span class="muted mono" style="font-size:12px">${esc(t("mo",{n:pt.months}))}</span></div>
+      <div class="track" role="img" aria-label="${esc(t("coverLeftAria",{p:c.pct.toFixed(0)}))}"><i class="${c.st}" style="width:${c.pct}%"></i></div>
+      <div><span class="pill ${c.st}">${esc(leftLabel(c))}</span> <span class="until">${esc(t("until",{d:fmt(c.end)}))}</span></div>
+      <div class="acts">${open?`<span class="pill info">${esc(t("claimState",{s:tv(open.status)}))}</span>`:c.left>=0&&!p.example?`<button class="btn small" data-claim="${esc(p.id)}" data-part="${esc(pt.id)}">${esc(t("requestReplacement"))}</button>`:""}</div></div>`}).join("");
+  const docs=docChips(p,co);
+  return `<article class="card${p.example?" example":""}"><div class="chead">${catTile(p.category)}<div class="t">
+    <h3>${p.example?esc(p.name):`<button class="linkish" data-detail="${esc(p.id)}">${esc(p.name)}</button>`}</h3>
+    <div class="meta"><span class="tag">${esc(co.name)}</span><span>${esc(tv(p.category||""))}</span>${p.example?`<span class="tag ex">${esc(t("example"))}</span>`:""}</div>
+    <div class="meta">${p.serial?`<span>${esc(t("sn"))} <span class="mono">${esc(p.serial)}</span></span>`:""}<span>${esc(t("boughtOn",{d:fmt(p.purchaseDate)}))}${p.store?" "+esc(t("atStore",{s:p.store})):""}</span>${p.price?`<span>${esc(p.price)}</span>`:""}</div></div>${health}</div>
+    <div class="parts">${parts||`<div class="muted">${esc(t("noParts"))}</div>`}</div>
+    ${p.example?`<div class="cacts"><button class="btn primary" id="useExample">${esc(t("addFirst"))}</button></div>`:`<div class="cacts"><button class="btn small" data-detail="${esc(p.id)}">${esc(t("details"))}</button><button class="btn small" data-edit="${esc(p.id)}">${esc(t("edit"))}</button></div>`}
+    ${p.example?"":`<div class="docs">${docs||`<span class="muted" style="font-size:13px">${esc(t("noDocsCard"))}</span>`}</div>`}
+    ${p.notes?`<div class="muted" style="font-size:13px;margin-top:8px">${esc(p.notes)}</div>`:""}</article>`}
+function renderProducts(){
+  let prods=all("product").sort((a,b)=>(b.purchaseDate||"").localeCompare(a.purchaseDate||""));
+  const q=$("#q").value.trim().toLowerCase(),fc=$("#fCompany").value;
+  if(fc)prods=prods.filter(p=>p.companyKey===fc);
+  if(q)prods=prods.filter(p=>[p.name,p.model,p.serial,p.barcode,p.store,companyOf(p.companyKey).name].join(" ").toLowerCase().includes(q));
+  $("#productList").classList.toggle("anim",firstRender&&!reduceMotion());if(firstRender&&persistent)setTimeout(()=>firstRender=false,50);
+  if(!all("product").length){$("#productList").innerHTML=productCard(exampleProduct());return}
+  $("#productList").innerHTML=prods.length?prods.map(productCard).join(""):`<div class="empty">${esc(t("noMatch"))}</div>`;
+}
+function renderCompanies(){
+  const prods=all("product");
+  const cs=$("#coCat"),ss=$("#coSrc"),cv=cs.value,sv=ss.value;
+  cs.innerHTML=`<option value="">${esc(t("fAllCats"))}</option>`+catOptions();cs.value=cv;
+  ss.innerHTML=[["",t("fAllSrc")],["dir",t("fDir")],["mine",t("fMineAdded")]].map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");ss.value=sv;
+  const fq=$("#coFilter").value.trim(),mine=$("#coMine").checked;
+  let list=fq?matchCompanies(fq,300).map(x=>x.c):companies().sort((a,b)=>a.name.localeCompare(b.name));
+  if(cv)list=list.filter(c=>(c.cats||[]).includes(cv));
+  if(sv==="dir")list=list.filter(c=>c.builtin);if(sv==="mine")list=list.filter(c=>!c.builtin);
+  if(mine)list=list.filter(c=>prods.some(p=>p.companyKey===c.id));
+  const total=companies().length;$("#coCount").textContent=t("fCount",{n:list.length,t:total});
+  $("#coClear").hidden=!(fq||cv||sv||mine);
+  if(!list.length){$("#companyRows").innerHTML=`<tr><td colspan="5" class="empty">${esc(t("noCoMatch"))}</td></tr>`;return}
+  $("#companyRows").innerHTML=list.map(c=>{const n=prods.filter(p=>p.companyKey===c.id).length;
+    const web=c.website&&/^https:\/\//.test(c.website)?`<a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(t("supportSite"))}</a>`:"";
+    const contact=[web,c.email?`<span class="mono">${esc(c.email)}</span>`:"",c.phone?`<span class="mono">${esc(c.phone)}</span>`:""].filter(Boolean).join("<br>")||'<span class="muted">—</span>';
+    return `<tr><td><b>${esc(c.name)}</b> ${c.builtin?`<span class="muted" style="font-size:12px">${esc(t("directory"))}</span>`:`<span class="tag">${esc(t("addedByYou"))}</span>`}</td><td class="muted" style="font-size:13px">${esc((c.cats||[]).map(tv).join(", "))||"—"}</td><td>${contact}</td><td class="mono">${n||"—"}</td><td>${c.builtin?"":`<button class="btn small" data-editco="${esc(c.id)}">${esc(t("edit"))}</button>`}</td></tr>`}).join("");
+}
+function renderClaims(){
+  const claims=all("claim").sort((a,b)=>(b.created||0)-(a.created||0));
+  if(!claims.length){$("#claimRows").innerHTML=`<tr><td colspan="6" class="empty">${esc(t("noClaims"))}</td></tr>`;return}
+  $("#claimRows").innerHTML=claims.map(c=>{const p=items.get(c.productId);
+    return `<tr><td class="mono">${esc(c.ref)}</td><td><b>${esc(p?p.name:t("deletedProduct"))}</b><br><span class="muted">${esc(c.partName)}</span></td><td style="max-width:280px">${esc(c.issue)}</td><td class="mono">${fmt(c.date)}</td>
+    <td><select data-status="${esc(c.id)}" aria-label="${esc(t("thStatus"))}">${STATUSES.map(s=>`<option value="${s}"${s===c.status?" selected":""}>${esc(tv(s))}</option>`).join("")}</select></td>
+    <td><button class="btn small danger" data-delclaim="${esc(c.id)}">${esc(t("del"))}</button></td></tr>`}).join("");
+}
+
+/* tabs */
+function route(){const v=["products","companies","claims"],h=location.hash.slice(1),cur=v.includes(h)?h:"products";
+  document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.tab===cur?"page":"false"));
+  v.forEach(x=>$("#view-"+x).hidden=x!==cur)}
+addEventListener("hashchange",route);
+
+/* ---------- product dialog ---------- */
+const catOptions=()=>CAT_GROUPS.map(([g,cs])=>`<optgroup label="${esc(t(g))}">${cs.map(k=>`<option value="${esc(k)}">${esc(tv(k))}</option>`).join("")}</optgroup>`).join("");
+function fillCatSelect(keep){const cur=$("#pCat").value;$("#pCat").innerHTML=catOptions();if(keep)$("#pCat").value=cur}
+
+/* ---------- name recognition (handles misspellings and other alphabets) ---------- */
+function nrm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9֐-׿؀-ۿЀ-ӿ]/g,"")}
+function phon(s){return nrm(s).replace(/ph/g,"f").replace(/w/g,"v").replace(/[ckq]/g,"k").replace(/z/g,"s").replace(/x/g,"ks").replace(/y/g,"i").replace(/(.)\1+/g,"$1").replace(/(?!^)[aeiou]/g,"")}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;const d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+function fscore(q,cand){const a=nrm(q),b=nrm(cand);if(!a||!b)return 1;if(a===b)return 0;if(a.length>=2&&b.startsWith(a))return .1;if(a.length>=3&&b.includes(a))return .2;
+  const d1=lev(a,b)/Math.max(a.length,b.length);const pa=phon(q),pb=phon(cand);const d2=pa.length>=2&&pb.length>=2?lev(pa,pb)/Math.max(pa.length,pb.length)+.02:1;return Math.min(d1,d2)}
+function matchCompanies(q,limit){if(!nrm(q))return[];return companies().map(c=>({c,s:Math.min(...[c.name,...(c.aliases||[])].map(n=>fscore(q,n)))})).filter(x=>x.s<=.4).sort((a,b)=>a.s-b.s||a.c.name.localeCompare(b.c.name)).slice(0,limit||6)}
+const KW=Object.entries(KEYWORDS).map(([c,w])=>[c,w.split(" ")]);
+/* ---------- online catalog: brands, warranty periods and contacts you update for every user ---------- */
+// After publishing catalog.json (see catalog/HOW-TO-UPDATE.md), put its address here:
+// Your catalog repository on GitHub Pages (see fixpass-catalog/README.md). Ends with "/".
+const CATALOG_BASE="https://linda-josh.github.io/fixpass-catalog/";
+const CATALOG_URL=CATALOG_BASE+"catalog.json";
+let BRAND_TPL={},catalogInfo={version:0,updated:"",brands:DIRECTORY.length,source:"built-in"};
+function applyCatalog(c){
+  if(!c||c.app!=="FixPass"||!Array.isArray(c.brands))return false;
+  const known=new Set(Object.keys(TEMPLATES));
+  for(const b of c.brands){if(!b||!b.name)continue;const id="dir:"+slug(b.name);const i=DIRECTORY.findIndex(x=>x.id===id);const old=i>=0?DIRECTORY[i]:{};
+    const web=/^https:\/\//.test(b.website||"")?b.website:(old.website||"");
+    const obj={id,name:b.name,website:web,email:b.email||old.email||"",phone:b.phone||old.phone||"",cats:(b.sells||[]).filter(x=>known.has(x)),aliases:[...new Set([...(old.aliases||[]),...(b.aliases||[])])],contacts:b.contacts||old.contacts||null};
+    if(!obj.cats.length)obj.cats=old.cats||["Other"];if(i>=0)DIRECTORY[i]=obj;else DIRECTORY.push(obj)}
+  const toList=a=>(a||[]).filter(x=>x&&x.part&&x.months>=0).map(x=>[x.part,+x.months]);
+  for(const [k,v] of Object.entries(c.templates||{}))if(known.has(k)&&toList(v).length)TEMPLATES[k]=toList(v);
+  BRAND_TPL={};for(const [k,v] of Object.entries(c.brandTemplates||{}))if(toList(v).length)BRAND_TPL[k]=toList(v);
+  for(const [k,words] of Object.entries(c.keywords||{})){const e=KW.find(([cat])=>cat===k);if(e)e[1]=[...new Set([...e[1],...words])];else if(known.has(k))KW.push([k,words])}
+  catalogInfo={version:c.version||0,updated:c.updated||"",brands:DIRECTORY.length,source:"online"};return true}
+async function fetchMeta(){try{const r=await fetch(CATALOG_BASE+"meta.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const m=await r.json();catalogInfo.products=m.products||0;catalogInfo.updated=(m.updated||"").slice(0,10);try{localStorage.setItem("fp-meta",JSON.stringify({products:catalogInfo.products,updated:catalogInfo.updated}))}catch(e){}}}catch(e){}}
+function loadCachedCatalog(){try{const m=JSON.parse(localStorage.getItem("fp-meta")||"null");if(m){catalogInfo.products=m.products;catalogInfo.updated=m.updated}}catch(e){}try{const c=JSON.parse(localStorage.getItem("fp-catalog")||"null");if(c)applyCatalog(c)}catch(e){}}
+async function updateCatalog(force){
+  if(/YOUR-USERNAME/.test(CATALOG_URL))return "unset";
+  let last=0;try{last=+localStorage.getItem("fp-catalog-checked")||0}catch(e){}
+  if(!force&&Date.now()-last<12*36e5)return "recent";
+  try{const r=await fetch(CATALOG_URL+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const c=await r.json();
+    try{localStorage.setItem("fp-catalog-checked",String(Date.now()))}catch(e){}
+    if(c.app!=="FixPass")throw 0;if((c.version||0)<=catalogInfo.version&&catalogInfo.source==="online")return "latest";
+    fetchMeta();
+    if(applyCatalog(c)){try{localStorage.setItem("fp-catalog",JSON.stringify(c))}catch(e){}render();return "updated"}return "latest"}
+  catch(e){return "offline"}}
+
+/* ---------- learning from this user (stays on the phone) ---------- */
+const getLearned=()=>{const l=items.get("learned")||{};return{aliases:l.aliases||{},periods:l.periods||{},words:l.words||{}}};
+function saveLearned(L){save({id:"learned",kind:"learned",...L})}
+let pendingAlias=null,learnedUsed=false;
+
+function catFromName(name){const words=String(name||"").toLowerCase().split(/[\s,.\-\/()+]+/).filter(Boolean);let best=null;const LW=getLearned().words;for(const w of words){const c=LW[nrm(w)];if(c&&TEMPLATES[c])return c}
+  for(const [cat,kws] of KW)for(const k of kws)for(const w of words){const s=(k.length<=2||w.length<=2)?(nrm(w)===nrm(k)?0:1):fscore(w,k);if(s<=.22&&(!best||s<best.s))best={cat,s}}
+  return best&&best.cat}
+
+/* ---------- company field with suggestions ---------- */
+let selCo=null,coIdx=-1,coOpts=[],typeTouched=false,partsTouched=false,nameTimer=null;
+function coRender(){const q=$("#pCompanyIn").value.trim(),list=$("#coList");
+  if(!q){list.hidden=true;$("#pCompanyIn").setAttribute("aria-expanded","false");return}
+  const m=matchCompanies(q,6);coOpts=m.map(x=>({key:x.c.id,label:x.c.name,sub:(x.c.cats||[]).slice(0,3).map(tv).join(", ")}));
+  if(!m.some(x=>x.s===0))coOpts.push({key:"__new",label:t("addNewCo",{n:q}),sub:""});
+  coIdx=0;drawCoList();list.hidden=false;$("#pCompanyIn").setAttribute("aria-expanded","true")}
+function drawCoList(){$("#coList").innerHTML=coOpts.map((o,i)=>`<li role="option" id="co${i}" data-i="${i}" aria-selected="${i===coIdx}" class="${o.key==="__new"?"new":""}"><b>${esc(o.label)}</b>${o.sub?`<span>${esc(o.sub)}</span>`:""}</li>`).join("");$("#pCompanyIn").setAttribute("aria-activedescendant",coIdx>=0?"co"+coIdx:"")}
+function coPick(i){const o=coOpts[i];if(!o)return;$("#coList").hidden=true;$("#pCompanyIn").setAttribute("aria-expanded","false");if(o.key==="__new")openCompany(null,true,$("#pCompanyIn").value.trim());else selectCompany(o.key)}
+function selectCompany(key){setTimeout(queueCatalog,0);const typed=$("#pCompanyIn").value.trim();selCo=key;const c=companyOf(key);pendingAlias=typed&&nrm(typed)!==nrm(c.name)&&!(c.aliases||[]).some(a=>nrm(a)===nrm(typed))?{id:key,text:typed}:null;$("#pCompanyIn").value=c.name;const k=(c.cats||[])[0];
+  $("#coHint").innerHTML=`<span style="color:var(--ok)">✓</span> `+esc(t("recognized",{c:c.name,k:tv(k||"Other")}));autoType()}
+function coCheck(){if(selCo)return;const q=$("#pCompanyIn").value.trim();if(!q){$("#coHint").textContent="";return}
+  const m=matchCompanies(q,1)[0];if(m&&m.s===0){selectCompany(m.c.id);return}
+  $("#coHint").innerHTML=m&&m.s<=.25?`${esc(t("didYouMean",{c:m.c.name}))}<button type="button" class="btn small" data-usebrand="${esc(m.c.id)}">${esc(t("useIt",{c:m.c.name}))}</button>`:esc(t("newCoWillAdd",{n:q}))}
+function autoType(){if(typeTouched)return;const cur=$("#pCat").value;let cat=catFromName($("#pName").value);const cc=selCo?(companyOf(selCo).cats||[]):[];
+  if(!cat&&cc.length)cat=cc.includes(cur)?cur:cc[0];
+  if(cat&&cat!==cur&&TEMPLATES[cat]){$("#pCat").value=cat;if(!partsTouched){draftParts=tplParts(cat);drawParts()}$("#catHint").textContent=t("typeAuto")+(learnedUsed?" "+t("learnedPeriods"):"")}
+  else if(cat&&cat===cur&&!partsTouched&&selCo){draftParts=tplParts(cat);drawParts();if(learnedUsed)$("#catHint").textContent=t("learnedPeriods")}}
+$("#pCompanyIn").addEventListener("input",()=>{selCo=null;$("#coHint").textContent="";coRender()});
+$("#pCompanyIn").addEventListener("keydown",e=>{const open=!$("#coList").hidden;
+  if(e.key==="ArrowDown"&&open){e.preventDefault();coIdx=Math.min(coOpts.length-1,coIdx+1);drawCoList()}
+  else if(e.key==="ArrowUp"&&open){e.preventDefault();coIdx=Math.max(0,coIdx-1);drawCoList()}
+  else if(e.key==="Enter"&&open&&coIdx>=0){e.preventDefault();coPick(coIdx)}
+  else if(e.key==="Escape"&&open){e.preventDefault();e.stopPropagation();$("#coList").hidden=true}});
+$("#pCompanyIn").addEventListener("blur",()=>setTimeout(()=>{$("#coList").hidden=true;$("#pCompanyIn").setAttribute("aria-expanded","false");if(!$("#companyDlg").open)coCheck()},150));
+$("#coList").addEventListener("mousedown",e=>{const li=e.target.closest("li");if(!li)return;e.preventDefault();coPick(+li.dataset.i)});
+$("#pName").addEventListener("input",()=>{clearTimeout(nameTimer);nameTimer=setTimeout(autoType,350)});
+function tplParts(cat){const co=selCo?companyOf(selCo):null;const base=(co&&BRAND_TPL[co.name+"|"+cat])||TEMPLATES[cat]||TEMPLATES.Other;const P=getLearned().periods;learnedUsed=false;
+  return base.map(([k,m])=>{const name=t(k);const lk=(selCo||"")+"|"+cat+"|"+nrm(name);let months=m;if(selCo&&P[lk]!=null&&P[lk]!==m){months=P[lk];learnedUsed=true}return{id:uid(),name,months,serial:""}})}
+function drawParts(){$("#partRows").innerHTML=`<div class="hint prow"><span>${esc(t("colPart"))}</span><span class="ps">${esc(t("colPartSerial"))}</span><span>${esc(t("colMonths"))}</span><span></span></div>`+draftParts.map((p,i)=>`<div class="prow"><input aria-label="${esc(t("colPart"))}" data-pn="${i}" value="${esc(p.name)}" required><input aria-label="${esc(t("colPartSerial"))}" class="ps mono" dir="auto" data-ps="${i}" value="${esc(p.serial||"")}" placeholder="S/N"><input aria-label="${esc(t("colMonths"))}" data-pm="${i}" type="number" min="0" max="600" value="${esc(p.months)}" class="mono"><button type="button" class="x" data-px="${i}" aria-label="${esc(t("del"))}">×</button></div>`).join("")}
+function drawLinks(){$("#linkRows").innerHTML=draftLinks.length?draftLinks.map((l,i)=>`<div class="lrow"><select data-ll="${i}">${LINK_TYPES.map(o=>`<option value="${esc(o)}"${o===l.label?" selected":""}>${esc(tv(o))}</option>`).join("")}</select><input class="lu" data-lu="${i}" type="url" dir="ltr" value="${esc(l.url)}" placeholder="https://…"><button type="button" class="x" data-lx="${i}" aria-label="${esc(t("del"))}">×</button></div>`).join(""):`<div class="hint">${esc(t("noLinks"))}</div>`}
+function drawDocs(){$("#docRows").innerHTML=draftDocs.length?draftDocs.map((d,i)=>`<div class="drow"><span style="overflow-wrap:anywhere">${esc(d.name)}</span><select data-dl="${i}">${DOC_TYPES.map(o=>`<option value="${esc(o)}"${o===d.label?" selected":""}>${esc(tv(o))}</option>`).join("")}</select><button type="button" class="x" data-dx="${i}" aria-label="${esc(t("del"))}">×</button></div>`).join(""):`<div class="hint">${esc(t("noFiles"))}</div>`}
+function openProduct(p){
+  if(!p&&!canAdd()){openPay("limit");return false}
+  editingProduct=p||null;typeTouched=!!p;partsTouched=!!p;fillCatSelect();
+  selCo=p?.companyKey||null;$("#pCompanyIn").value=selCo?companyOf(selCo).name:"";$("#coHint").textContent="";$("#catHint").textContent="";$("#coList").hidden=true;
+  $("#pdTitle").textContent=t(p?"editProduct":"addProduct");const db_=$("#delProductBtn");db_.hidden=!p;db_.dataset.armed="";db_.textContent=t("deleteProduct");
+  $("#pName").value=p?.name||"";$("#pCat").value=p?.category&&TEMPLATES[p.category]?p.category:"Washing machine";$("#pModel").value=p?.model||"";$("#pSerial").value=p?.serial||"";$("#pBarcode").value=p?.barcode||"";$("#pStore").value=p?.store||"";$("#pDate").value=p?.purchaseDate||today();$("#pPrice").value=p?.price||"";$("#pNotes").value=p?.notes||"";
+  draftParts=p?(p.parts||[]).map(x=>({...x})):tplParts("Washing machine");draftDocs=p?(p.docs||[]).map(x=>({...x})):[];draftLinks=p?(p.links||[]).map(x=>({...x})):[];
+  $("#catOffer").hidden=true;filledFrom=null;
+  drawParts();drawDocs();drawLinks();$("#uploadMsg").textContent="";$("#productDlg").showModal();
+}
+$("#pCat").addEventListener("change",e=>{typeTouched=true;$("#catHint").textContent="";if(!partsTouched||draftParts.length<=1){draftParts=tplParts(e.target.value);drawParts()}});
+$("#addPartBtn").onclick=()=>{partsTouched=true;draftParts.push({id:uid(),name:"",months:12,serial:""});drawParts();$(`[data-pn="${draftParts.length-1}"]`).focus()};
+$("#partRows").addEventListener("input",e=>{const d=e.target.dataset;partsTouched=true;if(d.pn)draftParts[d.pn].name=e.target.value;if(d.ps)draftParts[d.ps].serial=e.target.value;if(d.pm)draftParts[d.pm].months=e.target.value});
+$("#partRows").addEventListener("click",e=>{const i=e.target.dataset.px;if(i!=null){draftParts.splice(i,1);drawParts()}});
+$("#addLinkBtn").onclick=()=>{draftLinks.push({label:"User manual",url:""});drawLinks();$(`[data-lu="${draftLinks.length-1}"]`).focus()};
+$("#linkRows").addEventListener("input",e=>{const i=e.target.dataset.lu;if(i!=null)draftLinks[i].url=e.target.value});
+$("#linkRows").addEventListener("change",e=>{const i=e.target.dataset.ll;if(i!=null)draftLinks[i].label=e.target.value});
+$("#linkRows").addEventListener("click",e=>{const i=e.target.dataset.lx;if(i!=null){draftLinks.splice(i,1);drawLinks()}});
+$("#docRows").addEventListener("change",e=>{const i=e.target.dataset.dl;if(i!=null)draftDocs[i].label=e.target.value});
+$("#docRows").addEventListener("click",e=>{const i=e.target.dataset.dx;if(i!=null){draftDocs.splice(i,1);drawDocs()}});
+$("#docInput").addEventListener("change",async e=>{
+  const files=[...e.target.files];e.target.value="";
+  for(const f of files){$("#uploadMsg").textContent=t("uploading",{f:f.name});
+    try{const id="f_"+uid();await putFile(id,{blob:f,name:f.name,type:f.type});const lower=f.name.toLowerCase();
+      draftDocs.push({fileId:id,name:f.name,type:f.type,label:/receipt|invoice|חשבונית|קבלה|فاتورة|إيصال|чек|счет/.test(lower)?"Receipt":/qa|quality|cert|איכות|شهادة|сертиф/.test(lower)?"QA certificate":"Warranty card"});drawDocs();$("#uploadMsg").textContent=""}
+    catch(err){$("#uploadMsg").textContent=t("uploadFailed")}}
+});
+function learnFrom(p){const L=getLearned();let changed=false,msg="";
+  if(pendingAlias&&pendingAlias.id===p.companyKey){const a=L.aliases[p.companyKey]||[];if(!a.some(x=>nrm(x)===nrm(pendingAlias.text))){L.aliases[p.companyKey]=[...a,pendingAlias.text].slice(-20);changed=true;msg=t("learnedAlias",{a:pendingAlias.text,c:companyOf(p.companyKey).name})}}
+  for(const pt of p.parts||[]){const k=p.companyKey+"|"+p.category+"|"+nrm(pt.name);if(L.periods[k]!==pt.months){L.periods[k]=pt.months;changed=true}}
+  if(typeTouched){const guess=catFromName(p.name);if(guess!==p.category){const ws=p.name.toLowerCase().split(/[\s,.\-\/()+]+/).filter(w=>w.length>=3&&!/^\d+$/.test(w)&&!matchCompanies(w,1).some(x=>x.s===0)).slice(0,2);
+    for(const w of ws){L.words[nrm(w)]=p.category;changed=true}}}
+  pendingAlias=null;if(changed)saveLearned(L);if(msg)setTimeout(()=>toast(msg),2600)}
+$("#productForm").addEventListener("submit",e=>{e.preventDefault();
+  let key=selCo;const txt=$("#pCompanyIn").value.trim();
+  if(!key){if(!txt){$("#coHint").textContent=t("needCompany");$("#pCompanyIn").focus();return}
+    const m=matchCompanies(txt,1)[0];
+    if(m&&m.s===0)key=m.c.id;else{const c={id:"c_"+uid(),kind:"company",name:txt,website:"",email:"",phone:"",cats:[$("#pCat").value],created:Date.now()};save(c);key=c.id}}
+  const p={...(editingProduct||{}),id:editingProduct?.id||"p_"+uid(),kind:"product",name:$("#pName").value.trim(),category:$("#pCat").value,companyKey:key,model:$("#pModel").value.trim(),serial:$("#pSerial").value.trim(),barcode:$("#pBarcode").value.trim(),store:$("#pStore").value.trim(),purchaseDate:$("#pDate").value,price:$("#pPrice").value.trim(),notes:$("#pNotes").value.trim(),
+    links:draftLinks.map(l=>({label:l.label,url:l.url.trim()})).filter(l=>/^https:\/\//i.test(l.url)),
+    parts:draftParts.filter(x=>String(x.name).trim()).map(x=>({id:x.id||uid(),name:String(x.name).trim(),serial:(x.serial||"").trim(),months:Math.max(0,parseInt(x.months)||0)})),docs:draftDocs,created:editingProduct?.created||Date.now()};
+  const keep=new Set(draftDocs.map(d=>d.fileId));(editingProduct?.docs||[]).forEach(d=>{if(d.fileId&&!keep.has(d.fileId))delFile(d.fileId).catch(()=>{})});
+  learnFrom(p);
+  save(p).then(()=>scheduleReminders(true));$("#productDlg").close();location.hash="products";toast(t(editingProduct?"toastSaved":"toastAdded",{p:p.name}));
+});
+$("#delProductBtn").onclick=()=>{const b=$("#delProductBtn");if(b.dataset.armed){remove(editingProduct.id);$("#productDlg").close();toast(t("toastDeleted"))}else{b.dataset.armed="1";b.textContent=t("clickAgain")}};
+
+/* ---------- company dialog ---------- */
+function cNameCheck(){const q=$("#cName").value.trim();const m=q?matchCompanies(q,4).find(x=>x.c.builtin&&x.c.id!==editingCompany?.id):null;
+  if(!m||m.s>.25){$("#cHint").textContent="";return}
+  $("#cHint").innerHTML=companyFromProduct?`${esc(t("didYouMean",{c:m.c.name}))}<button type="button" class="btn small" data-usebrand="${esc(m.c.id)}">${esc(t("useIt",{c:m.c.name}))}</button>`:esc(m.s===0?t("alreadyIn",{c:m.c.name}):t("didYouMean",{c:m.c.name}))}
+$("#cName").addEventListener("input",cNameCheck);
+function openCompany(c,fromProduct,prefill){editingCompany=c||null;companyFromProduct=!!fromProduct;$("#cdTitle").textContent=t(c?"editCompany":"addCompanyTitle");const b=$("#delCompanyBtn");b.hidden=!c;b.textContent=t("del");
+  $("#cSells").innerHTML=catOptions();$("#cSells").value=(c?.cats||[])[0]||(fromProduct?$("#pCat").value:"Other");
+  $("#cName").value=c?.name||prefill||"";cNameCheck();$("#cWeb").value=c?.website||"";$("#cEmail").value=c?.email||"";$("#cPhone").value=c?.phone||"";$("#companyDlg").showModal()}
+$("#companyForm").addEventListener("submit",e=>{e.preventDefault();
+  const c={...(editingCompany||{}),id:editingCompany?.id||"c_"+uid(),kind:"company",name:$("#cName").value.trim(),website:$("#cWeb").value.trim(),email:$("#cEmail").value.trim(),phone:$("#cPhone").value.trim(),cats:[$("#cSells").value],created:editingCompany?.created||Date.now()};
+  save(c);$("#companyDlg").close();if(companyFromProduct)selectCompany(c.id)});
+$("#delCompanyBtn").onclick=()=>{if(all("product").some(p=>p.companyKey===editingCompany.id)){$("#delCompanyBtn").textContent=t("usedByProduct");return}remove(editingCompany.id);$("#companyDlg").close()};
+
+/* ---------- claim dialog ---------- */
+function letter(){if(!claimCtx)return"";const{p,pt}=claimCtx;const c=coverage(p,pt);const co=companyOf(p.companyKey);
+  return [t("lSubject",{p:p.name+(p.model?" ("+p.model+")":"")}),"",t("lHello",{c:co.name}),"",t("lIntro"),"",
+    t("lProduct")+": "+p.name,t("model")+": "+(p.model||"-"),t("pSerial")+": "+(p.serial||"-"),t("lPurchased")+": "+fmt(p.purchaseDate)+(p.store?" "+t("atStore",{s:p.store}):""),
+    t("lPart")+": "+pt.name+(pt.serial?" (S/N "+pt.serial+")":"")+" — "+t("lCovered",{m:pt.months,d:fmt(c.end)}),t("lFault")+": "+fmt($("#clDate").value),...(country?[t("lCountry")+": "+countryName(country)]:[]),"",
+    t("lProblem")+": "+($("#clIssue").value.trim()||t("lDescribe")),"",t("lEnd"),"",t("lThanks")].join("\n")}
+function fillClaimDialog(){const{p,pt}=claimCtx;const c=coverage(p,pt);const co=companyOf(p.companyKey);
+  $("#clInfo").innerHTML=`<b>${esc(p.name)}</b> · ${esc(pt.name)} <span class="pill ok">${esc(t("coveredUntil",{d:fmt(c.end)}))}</span>`;
+  $("#clLetter").textContent=letter();
+  const st=$("#clSendTo");
+  if(co.email)st.innerHTML=esc(t("sendTo",{e:"⁨"+co.email+"⁩"}))+(co.phone?esc(t("orCall",{p:"⁨"+co.phone+"⁩"})):"")+esc(t("attachNote"));
+  else if(co.website&&/^https:\/\//.test(co.website))st.innerHTML=`${esc(t("sendVia"))} <a href="${esc(co.website)}" target="_blank" rel="noopener">${esc(co.name)}</a>. ${esc(t("addEmail"))}`;
+  else st.textContent=t("addEmail");
+  $("#copyLetterBtn").textContent=t("copy")}
+function openClaim(pid,partId){const p=items.get(pid);const pt=(p.parts||[]).find(x=>x.id===partId);claimCtx={p,pt};
+  $("#clIssue").value="";$("#clDate").value=today();fillClaimDialog();$("#claimDlg").showModal()}
+["clIssue","clDate"].forEach(id=>$("#"+id).addEventListener("input",()=>$("#clLetter").textContent=letter()));
+$("#copyLetterBtn").onclick=async()=>{try{await navigator.clipboard.writeText(letter());$("#copyLetterBtn").textContent=t("copied")}catch(e){$("#copyLetterBtn").textContent=t("selectCopy")}};
+$("#claimForm").addEventListener("submit",e=>{e.preventDefault();const{p,pt}=claimCtx;const n=all("claim").length+1;
+  save({id:"cl_"+uid(),kind:"claim",ref:"FP-"+String(n).padStart(3,"0"),productId:p.id,partId:pt.id,partName:pt.name,issue:$("#clIssue").value.trim(),date:$("#clDate").value,status:"Draft",created:Date.now()});
+  $("#claimDlg").close();if($("#detailDlg").open)$("#detailDlg").close();location.hash="claims";toast(t("toastClaim"))});
+
+/* ---------- product details + graph ---------- */
+function timeline(p){
+  const parts=p.parts||[];if(!parts.length)return`<div class="muted">${esc(t("addPartsGraph"))}</div>`;
+  const narrow=window.innerWidth<620,W=narrow?400:760,L=narrow?112:180,R=narrow?8:20,top=26,rowH=34,H=top+parts.length*rowH+30,maxL=narrow?15:24;
+  const start=parse(p.purchaseDate).getTime();const ends=parts.map(pt=>parse(coverage(p,pt).end).getTime());
+  const now=parse(today()).getTime();const end=Math.max(...ends,now)+864e5*30;
+  const x=v=>L+(v-start)/(end-start)*(W-L-R);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chartAria"))}">`;
+  const y0=new Date(start).getFullYear(),y1=new Date(end).getFullYear(),step=Math.max(1,Math.ceil((y1-y0)/10));
+  for(let y=y0+1;y<=y1;y+=step){const v=new Date(y,0,1).getTime();if(v<=start||v>=end)continue;const xx=x(v);if(xx<L+42)continue;
+    s+=`<line x1="${xx}" x2="${xx}" y1="${top-6}" y2="${H-24}" style="stroke:var(--line)"/><text x="${xx}" y="${H-8}" text-anchor="middle">${y}</text>`}
+  s+=`<text x="${L}" y="${H-8}" text-anchor="start">${esc(t("dBought"))}</text>`;
+  const claims=all("claim").filter(c=>c.productId===p.id);
+  parts.forEach((pt,i)=>{const c=coverage(p,pt);const y=top+i*rowH;const xe=x(parse(c.end).getTime());const xn=Math.min(x(now),xe);
+    const col=c.st==="bad"?"var(--bad)":c.st==="warn"?"var(--warn)":"var(--ok)";
+    s+=`<text class="pl" x="${L-10}" y="${y+15}" text-anchor="end">${esc(pt.name.length>maxL?pt.name.slice(0,maxL-1)+"…":pt.name)}</text>`;
+    s+=`<rect x="${L}" y="${y+4}" width="${Math.max(2,xe-L)}" height="16" rx="4" style="fill:${col};opacity:.9"/>`;
+    if(xn>L)s+=`<rect x="${L}" y="${y+4}" width="${xn-L}" height="16" rx="4" style="fill:var(--surface);opacity:.55"/>`;
+    s+=`<text x="${Math.min(xe+6,W-R)}" y="${y+16}" text-anchor="${xe+(narrow?70:90)>W?"end":"start"}" style="fill:var(--ink)">${esc(fmt(c.end))}</text>`;
+    claims.filter(cl=>cl.partId===pt.id&&cl.date).forEach(cl=>{s+=`<circle cx="${x(parse(cl.date).getTime())}" cy="${y+12}" r="5" style="fill:var(--accent);stroke:var(--surface);stroke-width:2"><title>${esc(cl.ref)}: ${esc(tv(cl.status))}</title></circle>`})});
+  const xt=x(now);s+=`<line x1="${xt}" x2="${xt}" y1="${top-10}" y2="${H-24}" style="stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3"/><text x="${xt}" y="${top-12}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(t("today"))}</text>`;
+  return s+"</svg>";
+}
+function openDetail(id){const p=items.get(id);if(!p)return;detailId=id;const co=companyOf(p.companyKey);
+  const parts=p.parts||[];const covered=parts.filter(pt=>coverage(p,pt).left>=0).length;
+  const longest=parts.reduce((m,pt)=>{const c=coverage(p,pt);return !m||c.end>m.end?{...c,name:pt.name}:m},null);
+  const claims=all("claim").filter(c=>c.productId===id);
+  const kv=(k,v,mono)=>`<div class="kv"><div class="k">${esc(t(k))}</div><div class="v${mono?" mono":""}">${v||'<span class="muted">—</span>'}</div></div>`;
+  const web=co.website&&/^https:\/\//.test(co.website)?`<a href="${esc(co.website)}" target="_blank" rel="noopener">${esc(co.name)} · ${esc(t("supportSite"))}</a>`:"";
+  $("#dtTitle").textContent=p.name;
+  $("#dtBody").innerHTML=`
+  <div class="dgrid">${kv("dCompany",esc(co.name))}${kv("pSerial",esc(p.serial),1)}${kv("model",esc(p.model),1)}${kv("dBarcode",esc(p.barcode),1)}${kv("dBought",fmt(p.purchaseDate)+(p.store?" · "+esc(p.store):""))}${kv("dPrice",esc(p.price))}${kv("dCountry",country?esc(countryName(country)):"")}${kv("dPartsCovered",esc(t("ofN",{a:covered,b:parts.length})))}${kv("dLongest",longest?esc(longest.name)+" · "+esc(t("until",{d:fmt(longest.end)})):"")}</div>
+  <div class="sec"><h3>${esc(t("coverageTitle"))}</h3><div class="chart" dir="ltr">${timeline(p)}</div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>${esc(t("lgCovered"))}</span><span><i style="background:var(--warn)"></i>${esc(t("lgSoon"))}</span><span><i style="background:var(--bad)"></i>${esc(t("expired"))}</span><span><i style="background:var(--accent);border-radius:50%"></i>${esc(t("lgClaim"))}</span><span>${esc(t("lgUsed"))}</span></div></div>
+  <div class="sec"><h3>${esc(t("partsTitle"))}</h3><div class="tablewrap"><table class="ctable"><thead><tr><th>${esc(t("colPart"))}</th><th class="hm">${esc(t("thPartSerial"))}</th><th class="hm">${esc(t("thCovered"))}</th><th>${esc(t("thUntil"))}</th><th>${esc(t("thStatus"))}</th><th></th></tr></thead><tbody>${parts.map(pt=>{const c=coverage(p,pt);const open=claims.find(cl=>cl.partId===pt.id&&OPEN.has(cl.status));
+    return `<tr><td>${esc(pt.name)}</td><td class="mono hm">${esc(pt.serial)||"—"}</td><td class="mono hm">${esc(t("mo",{n:pt.months}))}</td><td class="mono">${fmt(c.end)}</td><td><span class="pill ${c.st}">${esc(c.left<0?t("expired"):t("daysLeft",{n:c.left}))}</span></td><td>${open?`<span class="pill info">${esc(t("claimState",{s:tv(open.status)}))}</span>`:c.left>=0?`<button class="btn small" data-claim="${esc(p.id)}" data-part="${esc(pt.id)}">${esc(t("requestReplacement"))}</button>`:""}</td></tr>`}).join("")}</tbody></table></div></div>
+  <div class="sec"><h3>${esc(t("docsCompany"))}</h3><div class="links">${(p.links||[]).map(l=>`<div><b>${esc(tv(l.label))}:</b> <a href="${esc(l.url)}" target="_blank" rel="noopener" dir="ltr">${esc(l.url)}</a></div>`).join("")||`<span class="muted">${esc(t("noLinksSaved"))}</span>`}${web?`<div>${web}</div>`:""}</div></div>
+  <div class="sec"><h3>${esc(t("yourDocs"))}</h3><div class="docs" style="border:0;padding:0;margin:0">${(p.docs||[]).map(d=>`<button type="button" class="doc" data-openfile="${esc(d.fileId||"")}"><b>${esc(tv(d.label))}</b>${esc(d.name)}</button>`).join("")||`<span class="muted">${esc(t("noFilesAttached"))}</span>`}</div></div>
+  ${claims.length?`<div class="sec"><h3>${esc(t("claimHistory"))}</h3>${claims.map(c=>`<div style="font-size:14px"><span class="mono">${esc(c.ref)}</span> · ${esc(c.partName)} · ${fmt(c.date)} · <span class="pill info">${esc(tv(c.status))}</span></div>`).join("")}</div>`:""}
+  ${p.notes?`<div class="sec"><h3>${esc(t("notes"))}</h3><div class="muted">${esc(p.notes)}</div></div>`:""}`;
+  if(!$("#detailDlg").open)$("#detailDlg").showModal();
+}
+$("#dtEdit").onclick=()=>{const p=items.get(detailId);$("#detailDlg").close();openProduct(p)};
+
+/* ---------- scanning ---------- */
+const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function openScan(target){scanTarget=target||null;$("#scanResult").innerHTML="";$("#scanPreview").hidden=true;$("#manualInput").value="";$("#scanMsg").textContent=t("scanTip");$("#scanDlg").showModal()}
+async function decodeFile(file){
+  const url=URL.createObjectURL(file);const img=new Image();
+  await new Promise((ok,bad)=>{img.onload=ok;img.onerror=bad;img.src=url});
+  $("#scanPreview").src=url;$("#scanPreview").hidden=false;
+  if("BarcodeDetector" in window){try{const r=await new BarcodeDetector().detect(img);if(r.length)return r[0].rawValue}catch(e){}}
+  if(!window.ZXing)return null;
+  const hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  for(const max of [1400,900,2000]){
+    const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement("canvas");cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    try{const res=await new ZXing.BrowserMultiFormatReader(hints).decodeFromImageUrl(cv.toDataURL("image/png"));if(res)return res.getText()}catch(e){}
+  }
+  return null;
+}
+function findProducts(code){const n=norm(code);const isUrl=/^https?:\/\//i.test(code);
+  return all("product").filter(p=>{
+    const keys=[p.serial,p.barcode,p.model,...(p.parts||[]).map(x=>x.serial)].map(norm).filter(Boolean);
+    if(keys.includes(n))return true;
+    if((p.links||[]).some(l=>l.url.trim()===code.trim()))return true;
+    if(isUrl||n.length>12)return[p.serial,p.barcode].map(norm).some(k=>k.length>=6&&n.includes(k));
+    return false})}
+function showResult(code){
+  code=code.trim();if(!code)return;
+  if(scanTarget==="form"){const g=gtinFromCode(code);if(g)$("#pBarcode").value=g;else if(/^https:\/\//i.test(code)){draftLinks.push({label:"Support page",url:code});drawLinks()}else $("#pBarcode").value=code;$("#scanDlg").close();queueCatalog();return}
+  const matches=findProducts(code);const isUrl=/^https:\/\//i.test(code);
+  const head=`<div class="hint">${esc(t("codeRead"))} <span class="mono" style="overflow-wrap:anywhere">${esc(code)}</span></div>`;
+  if(matches.length){$("#scanResult").innerHTML=head+matches.map(p=>{const co=companyOf(p.companyKey);const docs=docChips(p,co);
+    return `<div class="result ok"><div><b>${esc(p.name)}</b> · ${esc(co.name)}<div class="muted mono" style="font-size:13px">${esc(t("sn"))} ${esc(p.serial||"—")}</div></div><div class="docs" style="border:0;padding:0;margin:0">${docs||`<span class="muted" style="font-size:13px">${esc(t("noDocsYet"))}</span>`}</div><div><button class="btn small primary" data-detail="${esc(p.id)}" data-fromscan="1">${esc(t("openDetails"))}</button></div></div>`}).join("");return}
+  if(catalogOn()&&gtinFromCode(code)&&!showResult.looked){$("#scanResult").innerHTML=head+`<div class="hint">${esc(t("searchingCat"))}</div>`;
+    lookupBarcode(code).then(rec=>{if(!$("#scanDlg").open)return;
+      if(rec){$("#scanResult").innerHTML=head+catalogCard(rec,"catAdd");$("#catAdd").onclick=()=>{$("#scanDlg").close();if(openProduct(null)!==false)fillFromCatalog(rec,code)};return}
+      showResult.looked=true;showResult(code);showResult.looked=false});return}
+  const prods=all("product");
+  $("#scanResult").innerHTML=head+`<div class="result none"><div>${esc(t("noMatchCode"))}</div>
+    ${isUrl?`<div>${esc(t("linksTo"))} <a href="${esc(code)}" target="_blank" rel="noopener" dir="ltr" style="overflow-wrap:anywhere">${esc(code)}</a><br><span class="hint">${esc(t("linksNote"))}</span></div>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="newFromCode">${esc(t("addWithCode"))}</button>${prods.length?`<select id="attachTo" aria-label="${esc(t("attachTo"))}" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 8px"><option value="">${esc(t("attachTo"))}</option>${prods.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>`:""}</div></div>`;
+  $("#newFromCode").onclick=()=>{$("#scanDlg").close();if(openProduct(null)===false)return;const g=gtinFromCode(code);if(g)$("#pBarcode").value=g;if(isUrl){draftLinks=[{label:"Support page",url:code}];drawLinks()}else if(!g)$("#pBarcode").value=code};
+  const at=$("#attachTo");if(at)at.onchange=()=>{const p=items.get(at.value);if(!p)return;save(isUrl?{...p,links:[...(p.links||[]),{label:"Support page",url:code}]}:{...p,barcode:code});showResult(code)};
+}
+$("#scanInput").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("#scanMsg").textContent=t("reading");$("#scanResult").innerHTML="";
+  let code=null;try{code=await decodeFile(f)}catch(err){}
+  if(code){$("#scanMsg").textContent=t("found");showResult(code)}else $("#scanMsg").textContent=t("notFound")});
+$("#manualCode").addEventListener("submit",e=>{e.preventDefault();showResult($("#manualInput").value)});
+$("#scanBtn").onclick=()=>openScan(null);
+$("#scanIntoForm").onclick=()=>openScan("form");
+
+/* ---------- online product catalog (rebuilt every night on GitHub) ---------- */
+const shardCache=new Map();
+const catalogOn=()=>!/YOUR-USERNAME/.test(CATALOG_BASE);
+async function fetchShard(p){if(!catalogOn())return{};if(shardCache.has(p))return shardCache.get(p);
+  const pr=fetch(CATALOG_BASE+p,{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>null);shardCache.set(p,pr);const v=await pr;if(v===null){shardCache.delete(p);return{}}return v}
+const modelKeyOf=s=>String(s||"").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Z0-9]/g,"");
+function gtinFromCode(code){const s=String(code||"").trim();const m=s.match(/\/01\/(\d{8,14})(?:\/|\?|$)/);if(m)return m[1].replace(/^0+(?=\d{13}$)/,"");return /^\d{8,14}$/.test(s)?s:""}
+async function lookupBarcode(code){const g=gtinFromCode(code);if(!g)return null;const s=await fetchShard("products/gtin/"+g.padStart(13,"0").slice(0,3)+".json");return s[g]||s[g.padStart(13,"0")]||null}
+async function lookupModel(companyId,model){if(!companyId||!companyId.startsWith("dir:")||!modelKeyOf(model))return null;const s=await fetchShard("products/model/"+companyId.slice(4)+".json");return s[modelKeyOf(model)]||null}
+const recName=r=>lang==="he"&&r.nameHe?r.nameHe:r.name;
+const recWarranty=r=>lang==="he"&&r.warrantyTextHe?r.warrantyTextHe:r.warrantyText;
+function catalogCard(rec,btnId){const docs=(rec.manuals||[]).map(m=>`<a class="doc" href="${esc(m.url)}" target="_blank" rel="noopener"><b>${esc(tv(m.label))}</b>${esc(rec.brand)}</a>`).join("");
+  return `<div class="result ok"><div class="hint" style="font-weight:600">${esc(t("catFound"))}</div><div style="display:flex;gap:10px;align-items:center">${catTile(rec.category||"Other")}<div><b>${esc(recName(rec))}</b><div class="muted" style="font-size:13px">${esc(rec.brand)} · ${esc(tv(rec.category||"Other"))} · <span class="mono">${esc(rec.model)}</span></div></div></div>
+    ${recWarranty(rec)?`<div class="hint">${esc(t("makerSays",{w:recWarranty(rec)}))}</div>`:""}${docs?`<div class="docs" style="border:0;padding:0;margin:0">${docs}</div>`:""}
+    <div><button type="button" class="btn small primary" id="${btnId}">${esc(t(btnId==="catFill"?"fillIn":"addThis"))}</button></div></div>`}
+function fillFromCatalog(rec,code){
+  if(!$("#pName").value.trim())$("#pName").value=recName(rec)||"";
+  const co=DIRECTORY.find(c=>c.id==="dir:"+rec.brandId);
+  if(co&&selCo!==co.id){$("#pCompanyIn").value="";selectCompany(co.id)}else if(!co&&!$("#pCompanyIn").value.trim())$("#pCompanyIn").value=rec.brand||"";
+  if(!$("#pModel").value.trim())$("#pModel").value=rec.model||"";
+  const g=gtinFromCode(code)||(rec.barcodes||[])[0]||"";if(!$("#pBarcode").value.trim()&&g)$("#pBarcode").value=g;
+  if(rec.category&&TEMPLATES[rec.category]){$("#pCat").value=rec.category;typeTouched=true;
+    if(!partsTouched){draftParts=rec.parts&&rec.parts.length?rec.parts.map(x=>({id:uid(),name:t(x.part),months:x.months,serial:""})):tplParts(rec.category);drawParts()}}
+  for(const m of rec.manuals||[])if(/^https:\/\//.test(m.url)&&!draftLinks.some(l=>l.url===m.url))draftLinks.push({label:LINK_TYPES.includes(m.label)?m.label:"Other",url:m.url});
+  drawLinks();
+  $("#catHint").textContent=[t("fromCatalog"),recWarranty(rec)?t("makerSays",{w:recWarranty(rec).replace(/[.\s]*$/,".")}):"",rec.parts&&rec.verified?"":t("checkCard")].filter(Boolean).join(" ");
+  filledFrom=rec.id;$("#catOffer").hidden=true}
+let offerTimer=null,filledFrom=null;
+async function checkCatalog(){if(!catalogOn()||!$("#productDlg").open)return;const code=$("#pBarcode").value.trim(),model=$("#pModel").value.trim();
+  const rec=(code&&await lookupBarcode(code))||(selCo&&model&&await lookupModel(selCo,model))||null;const box=$("#catOffer");
+  if(!rec||!$("#productDlg").open||rec.id===filledFrom){box.hidden=true;return}
+  box.innerHTML=catalogCard(rec,"catFill");box.hidden=false;$("#catFill").onclick=()=>fillFromCatalog(rec,code)}
+const queueCatalog=()=>{clearTimeout(offerTimer);offerTimer=setTimeout(checkCatalog,300)};
+["pBarcode","pModel"].forEach(id=>$("#"+id).addEventListener("change",queueCatalog));
+
+/* ---------- FixPass Plus ---------- */
+const FREE_LIMIT=5;
+const PRIVACY_URL=CATALOG_BASE;
+let plus=false,manageUrl="",payPlans=[],selPlan=null,payReason="";
+const isNativeApp=()=>!!(window.Native&&Native.isNative);
+try{plus=localStorage.getItem("fp-plus")==="1"}catch(e){}
+function setPlus(v){plus=!!v;try{localStorage.setItem("fp-plus",plus?"1":"0")}catch(e){}updatePlusUI();render()}
+async function refreshPlus(){if(!isNativeApp())return;const st=await Native.iap.status();if(st.error)return;manageUrl=st.manageUrl||"";if(st.plus!==plus)setPlus(st.plus);else updatePlusUI()}
+const canAdd=()=>plus||all("product").length<FREE_LIMIT;
+const sget=k=>(items.get("settings")||{})[k];
+function updatePlusUI(){
+  $("#plusBadge").hidden=!plus;
+  $("#plusInfo").textContent=plus?t("plusActive"):t("plusFree",{c:Math.min(all("product").length,FREE_LIMIT),n:FREE_LIMIT});
+  $("#plusBtn").textContent=plus?(isNativeApp()?t("manage"):t("demoOff")):t("upgrade");
+  $("#reportBtn").innerHTML=esc(t("report"))+(plus?"":'<span class="lockchip">PLUS</span>');
+  $("#remindDays").disabled=!plus;$("#claimFollow").disabled=!plus;$("#whenLock").hidden=plus;$("#followLock").hidden=plus;
+  [...$("#remindDays").options].forEach(o=>o.textContent=t("daysBefore",{n:o.value}));
+  $("#remindDays").value=String(plus?(sget("remindDays")||30):30);$("#claimFollow").checked=plus&&sget("claimFollow")!==false;
+  $("#privLink").href=/YOUR-USERNAME/.test(PRIVACY_URL)?"#":PRIVACY_URL}
+function perkList(){return["perk1","perk2","perk3","perk4","perk5"].map(k=>`<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>${esc(t(k))}</li>`).join("")}
+function drawPlans(){const yr=payPlans.find(x=>x.type==="ANNUAL"),mo=payPlans.find(x=>x.type==="MONTHLY");
+  const save=yr&&mo&&yr.priceValue&&mo.priceValue?Math.round((1-yr.priceValue/(mo.priceValue*12))*100):0;
+  const list=[yr,mo].filter(Boolean);if(!selPlan||!list.includes(selPlan))selPlan=list[0]||null;
+  $("#plans").innerHTML=list.map((pl,i)=>`<button type="button" class="plan" data-plan="${i}" aria-pressed="${pl===selPlan}">${pl===yr&&save>0?`<span class="save">${esc(t("savePct",{n:save}))}</span>`:""}<b>${esc(t(pl===yr?"planYear":"planMonth"))}</b><div class="pr mono">${esc(pl.price)}</div><small>${esc(t(pl===yr?"perYear":"perMonth"))}</small></button>`).join("");
+  $("#plans").querySelectorAll(".plan").forEach((b,i)=>b.onclick=()=>{selPlan=list[i];drawPlans()});
+  $("#payBuy").disabled=!selPlan;$("#payBuy").textContent=t("payContinue")}
+async function openPay(reason){payReason=reason||"";$("#payWhy").textContent=t(reason==="limit"?"payWhyLimit":reason==="report"?"payWhyReport":"payWhyGen",{n:FREE_LIMIT});
+  $("#perks").innerHTML=perkList();$("#payMsg").textContent="";$("#payLegal").textContent=t("payLegal",{s:t(window.Native&&Native.platform==="android"?"storeGoogle":"storeApple")});
+  payPlans=[];selPlan=null;drawPlans();if(!$("#payDlg").open)$("#payDlg").showModal();
+  if(!isNativeApp()){payPlans=[{type:"ANNUAL",price:"₪79.90",priceValue:79.9},{type:"MONTHLY",price:"₪9.90",priceValue:9.9}];drawPlans();$("#payMsg").textContent=t("demoNote");return}
+  $("#payMsg").textContent="…";const st=await Native.iap.init();
+  if(st==="unset"){$("#payMsg").textContent=t("paySetup");return}
+  payPlans=await Native.iap.plans();drawPlans();$("#payMsg").textContent=payPlans.length?"":t("payUnavailable")}
+$("#payBuy").onclick=async()=>{if(!selPlan)return;
+  if(!isNativeApp()){$("#payDlg").close();setPlus(true);toast(t("plusDemo"));afterUnlock();return}
+  $("#payBuy").disabled=true;$("#payMsg").textContent="…";const r=await Native.iap.buy(selPlan);$("#payBuy").disabled=false;
+  if(r.plus){$("#payDlg").close();setPlus(true);toast(t("plusOn"));afterUnlock()}else if(r.cancelled){$("#payMsg").textContent=""}else{$("#payMsg").textContent=t("payFail")}};
+$("#payRestore").onclick=async()=>{if(!isNativeApp()){$("#payMsg").textContent=t("demoNote");return}
+  $("#payMsg").textContent="…";const r=await Native.iap.restore();if(r.plus){$("#payDlg").close();setPlus(true);toast(t("plusOn"))}else $("#payMsg").textContent=r.error?t("payUnavailable"):t("payNothing")};
+function afterUnlock(){if(payReason==="limit")openProduct(null);else if(payReason==="report")openReport();scheduleReminders(false)}
+$("#plusBadge").onclick=()=>$("#settingsBtn").click();
+$("#plusBtn").onclick=()=>{if(!plus){openPay("settings");return}
+  if(!isNativeApp()){setPlus(false);return}
+  Native.openUrl(manageUrl||(Native.platform==="ios"?"https://apps.apple.com/account/subscriptions":"https://play.google.com/store/account/subscriptions"))};
+$("#remindDays").addEventListener("change",async e=>{const cur=items.get("settings")||{id:"settings",kind:"settings",lang,country};await save({...cur,remindDays:+e.target.value});scheduleReminders(false)});
+$("#claimFollow").addEventListener("change",async e=>{const cur=items.get("settings")||{id:"settings",kind:"settings",lang,country};await save({...cur,claimFollow:e.target.checked});scheduleReminders(true)});
+
+/* ownership report (a standalone page that can be shared, printed or saved as PDF) */
+function reportHtml(){const prods=all("product").sort((a,b)=>(a.purchaseDate||"").localeCompare(b.purchaseDate||""));let cov=0;
+  const rows=prods.map(p=>{const co=companyOf(p.companyKey);const parts=(p.parts||[]).map(pt=>{const c=coverage(p,pt);if(c.left>=0)cov++;
+      return `<tr><td>${esc(pt.name)}${pt.serial?` <small>S/N ${esc(pt.serial)}</small>`:""}</td><td>${esc(t("mo",{n:pt.months}))}</td><td>${esc(fmt(c.end))}</td><td class="${c.st}">${esc(c.left<0?t("expired"):leftLabel(c))}</td></tr>`}).join("");
+    const docs=[...(p.docs||[]).map(d=>tv(d.label)+": "+d.name),...(p.links||[]).map(l=>tv(l.label)+": "+l.url)];
+    const cls=all("claim").filter(c=>c.productId===p.id).map(c=>`${c.ref} · ${c.partName} · ${fmt(c.date)} · ${tv(c.status)}`);
+    return `<section><h2>${esc(p.name)}</h2><p class="m">${esc(co.name)} · ${esc(tv(p.category||""))}${p.model?" · "+esc(t("model"))+" "+esc(p.model):""}${p.serial?" · S/N "+esc(p.serial):""}<br>${esc(t("boughtOn",{d:fmt(p.purchaseDate)}))}${p.store?" "+esc(t("atStore",{s:p.store})):""}${p.price?" · "+esc(p.price):""}</p>
+      ${parts?`<table><thead><tr><th>${esc(t("colPart"))}</th><th>${esc(t("thCovered"))}</th><th>${esc(t("thUntil"))}</th><th>${esc(t("thStatus"))}</th></tr></thead><tbody>${parts}</tbody></table>`:""}
+      ${docs.length?`<p class="m"><b>${esc(t("reportDocs"))}:</b> ${docs.map(esc).join(" · ")}</p>`:""}${cls.length?`<p class="m"><b>${esc(t("reportClaims"))}:</b> ${cls.map(esc).join(" · ")}</p>`:""}</section>`}).join("");
+  return `<!DOCTYPE html><html lang="${lang}" dir="${RTL.has(lang)?"rtl":"ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t("reportTitle"))}</title>
+<style>body{font:14px/1.5 -apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew","Noto Sans Arabic",sans-serif;color:#16201f;margin:0;padding:28px;max-width:820px;margin:auto;background:#fff}
+header{border-bottom:3px solid #0f6b5c;padding-bottom:12px;margin-bottom:8px}h1{margin:0;font-size:24px;color:#0f6b5c}header p{margin:4px 0 0;color:#5d6966}
+section{border-bottom:1px solid #d9ddd8;padding:16px 0;break-inside:avoid}h2{margin:0;font-size:18px}.m{margin:4px 0;color:#5d6966;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{text-align:start;padding:6px 8px;border-bottom:1px solid #eceee9}th{font-size:11px;text-transform:uppercase;color:#5d6966}
+small{color:#5d6966}.ok{color:#1d7a3e;font-weight:600}.warn{color:#b26a00;font-weight:600}.bad{color:#b3261e;font-weight:600}footer{margin-top:18px;font-size:11px;color:#5d6966}</style></head>
+<body><header><h1>${esc(t("reportTitle"))}</h1><p>${esc(t("reportMade",{d:fmt(today())}))}${country?" · "+esc(countryName(country)):""}</p><p><b>${esc(t("reportSummary",{n:prods.length,c:"__COV__"}))}</b></p></header>${rows}<footer>FixPass</footer></body></html>`.replace("__COV__",cov)}
+function openReport(){if(!plus){openPay("report");return}
+  const blob=new Blob([reportHtml()],{type:"text/html"});viewerFile={name:"FixPass-report-"+today()+".html",blob,type:"text/html"};
+  if(viewerUrl)URL.revokeObjectURL(viewerUrl);viewerUrl=URL.createObjectURL(blob);
+  $("#vwTitle").textContent=t("report");$("#vwBody").innerHTML=`<div class="hint" style="margin-bottom:8px">${esc(t("reportHint"))}</div><iframe src="${viewerUrl}" title="${esc(t("report"))}" style="width:100%;height:68vh;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>`;
+  if($("#settingsDlg").open)$("#settingsDlg").close();$("#viewerDlg").showModal()}
+$("#reportBtn").onclick=openReport;
+
+/* ---------- documents saved on the phone ---------- */
+let viewerFile=null,viewerUrl=null;
+async function openFile(id){const rec=id&&await getFile(id);if(!rec){showNotice("fileMissing");return}
+  viewerFile=rec;if(viewerUrl)URL.revokeObjectURL(viewerUrl);viewerUrl=URL.createObjectURL(rec.blob);
+  const isImg=/^image\//.test(rec.type||rec.blob.type),isPdf=/pdf/.test(rec.type||rec.blob.type);
+  if(isPdf&&window.Native&&Native.platform==="android"){Native.shareFile(rec.name,rec.blob).catch(()=>{});return}
+  $("#vwTitle").textContent=rec.name;
+  $("#vwBody").innerHTML=isImg?`<img src="${viewerUrl}" alt="" style="max-width:100%;border-radius:8px;display:block;margin:auto">`:isPdf?`<iframe src="${viewerUrl}" title="${esc(rec.name)}" style="width:100%;height:70vh;border:0;border-radius:8px;background:#fff"></iframe>`:`<div class="hint">${esc(t("openWithShare"))}</div>`;
+  $("#viewerDlg").showModal()}
+$("#vwShare").onclick=()=>{if(viewerFile&&window.Native)Native.shareFile(viewerFile.name,viewerFile.blob).catch(()=>{})};
+$("#viewerDlg").addEventListener("close",()=>{$("#vwBody").innerHTML="";if(viewerUrl){URL.revokeObjectURL(viewerUrl);viewerUrl=null}});
+
+/* websites open in the in-app browser */
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="https://"]');if(!a||!window.Native||!Native.isNative)return;e.preventDefault();Native.openUrl(a.href)},true);
+
+/* send the replacement request with Mail, WhatsApp, etc. */
+$("#sendLetterBtn").onclick=async()=>{const co=companyOf(claimCtx.p.companyKey);
+  if(window.Native&&Native.isNative){try{await Native.shareText(t("claimTitle"),letter())}catch(e){}return}
+  if(co.email){location.href="mailto:"+encodeURIComponent(co.email)+"?subject="+encodeURIComponent(letter().split("\n")[0].replace(/^[^:]*:\s*/,""))+"&body="+encodeURIComponent(letter())}
+  else{try{await navigator.clipboard.writeText(letter());$("#copyLetterBtn").textContent=t("copied")}catch(e){}}};
+
+/* ---------- reminders 30 days before a part's warranty ends ---------- */
+function remindersOn(){const s=items.get("settings");return !s||s.reminders!==false}
+async function scheduleReminders(ask){if(!window.Native||!Native.isNative){$("#remindMsg").textContent=t("remindPhoneOnly");return}
+  if(!remindersOn()){await Native.setReminders([],false).catch(()=>{});return}
+  const now=Date.now(),list=[];
+  all("product").forEach(p=>(p.parts||[]).forEach(pt=>{const c=coverage(p,pt);const at=parse(c.end);at.setDate(at.getDate()-(plus?(sget("remindDays")||30):30));at.setHours(10,0,0,0);
+    if(at.getTime()>now)list.push({at,title:t("remindTitle",{p:p.name}),body:t("remindBody",{part:pt.name,d:fmt(c.end)})})}));
+  if(plus&&sget("claimFollow")!==false)all("claim").filter(c=>c.status==="Sent"||c.status==="In review").forEach(c=>{const p=items.get(c.productId);if(!p)return;const at=new Date(c.sentAt||c.created||now);at.setDate(at.getDate()+7);at.setHours(10,0,0,0);
+    if(at.getTime()>now)list.push({at,title:t("followTitle",{r:c.ref}),body:t("followBody",{p:p.name,part:c.partName})})});
+  list.sort((a,b)=>a.at-b.at);const top=list.slice(0,60).map((n,i)=>({...n,id:i+1}));
+  try{const r=await Native.setReminders(top,ask);$("#remindMsg").textContent=r==="denied"?t("remindDenied"):r==="ok"?t("remindCount",{n:top.length}):""}catch(e){}}
+$("#remindOn").addEventListener("change",async e=>{const cur=items.get("settings")||{id:"settings",kind:"settings",lang,country};await save({...cur,reminders:e.target.checked});scheduleReminders(true)});
+
+/* ---------- backup and restore ---------- */
+const blobToB64=b=>new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=bad;r.readAsDataURL(b)});
+$("#exportBtn").onclick=async()=>{$("#backupMsg").textContent=t("exporting");
+  try{const files={};for(const p of all("product"))for(const d of p.docs||[]){if(!d.fileId||files[d.fileId])continue;const rec=await getFile(d.fileId);if(rec)files[d.fileId]={name:rec.name,type:rec.type,data:await blobToB64(rec.blob)}}
+    const data={app:"FixPass",version:1,exported:new Date().toISOString(),items:[...items.values()],files};
+    const name="FixPass-backup-"+today()+".json";await Native.shareFile(name,new Blob([JSON.stringify(data)],{type:"application/json"}));$("#backupMsg").textContent=t("exportDone")}
+  catch(e){$("#backupMsg").textContent=t("backupFail")}};
+$("#importInput").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const data=JSON.parse(await f.text());if(data.app!=="FixPass"||!Array.isArray(data.items))throw 0;
+    for(const [id,rec] of Object.entries(data.files||{})){const blob=await (await fetch(rec.data)).blob();await putFile(id,{blob,name:rec.name,type:rec.type})}
+    for(const it of data.items){if(it.id==="settings")continue;items.set(it.id,it);await putItem(it)}
+    render();scheduleReminders(false);$("#backupMsg").textContent=t("importDone",{n:data.items.filter(x=>x.kind==="product").length})}
+  catch(err){$("#backupMsg").textContent=t("importFail")}});
+
+/* ---------- settings ---------- */
+function fillSettingsInfo(){
+  $("#catalogInfo").textContent=t("catalogInfo",{n:catalogInfo.brands})+(catalogInfo.products?" · "+t("catalogProducts",{n:catalogInfo.products.toLocaleString(LOCALES[LI])}):"")+(catalogInfo.updated?" · "+t("catalogDate",{d:fmt(catalogInfo.updated)}):"");
+  const L=getLearned();$("#learnInfo").textContent=t("learnInfo",{a:Object.values(L.aliases).reduce((s,a)=>s+a.length,0),p:Object.keys(L.periods).length,w:Object.keys(L.words).length});
+  const fb=$("#forgetBtn");fb.dataset.armed="";fb.textContent=t("learnForget")}
+$("#catalogBtn").onclick=async()=>{$("#catalogMsg").textContent="…";const r=await updateCatalog(true);
+  $("#catalogMsg").textContent=t({updated:"catalogUpdatedShort",latest:"catalogLatest",offline:"catalogOffline",unset:"catalogUnset"}[r]||"catalogLatest");fillSettingsInfo()};
+$("#forgetBtn").onclick=()=>{const b=$("#forgetBtn");if(!b.dataset.armed){b.dataset.armed="1";b.textContent=t("clickAgain");return}
+  remove("learned");fillSettingsInfo();updatePlusUI();toast(t("learnForgot"))};
+
+$("#settingsBtn").onclick=()=>{$("#remindOn").checked=remindersOn();$("#backupMsg").textContent="";$("#catalogMsg").textContent="";fillSettingsInfo();$("#settingsDlg").showModal();scheduleReminders(false)};
+
+/* ---------- global events ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-close]");if(!b)return;
+  if(b.hasAttribute("data-close"))b.closest("dialog").close();
+  if(b.dataset.edit)openProduct(items.get(b.dataset.edit));
+  if(b.dataset.detail){if(b.dataset.fromscan)$("#scanDlg").close();openDetail(b.dataset.detail)}
+  if(b.dataset.editco)openCompany(items.get(b.dataset.editco));
+  if(b.dataset.openfile!==undefined)openFile(b.dataset.openfile);
+  if(b.dataset.usebrand){if($("#companyDlg").open)$("#companyDlg").close();selectCompany(b.dataset.usebrand)}
+  if(b.dataset.claim)openClaim(b.dataset.claim,b.dataset.part);
+  if(b.dataset.delclaim){if(b.dataset.armed)remove(b.dataset.delclaim);else{b.dataset.armed="1";b.textContent=t("confirm")}}
+  if(b.id==="useExample")openProduct(null);
+});
+document.addEventListener("change",e=>{const id=e.target.dataset.status;if(id){const c=items.get(id);const v=e.target.value;if(c&&c.status!==v){save({...c,status:v,sentAt:v==="Sent"&&!c.sentAt?Date.now():c.sentAt}).then(()=>scheduleReminders(false))}}});
+$("#langSel").addEventListener("change",e=>setLang(e.target.value));
+$("#countrySel").addEventListener("change",e=>setCountry(e.target.value));
+$("#addProductBtn").onclick=()=>openProduct(null);
+$("#addCompanyBtn").onclick=()=>openCompany(null);
+$("#q").addEventListener("input",renderProducts);$("#coFilter").addEventListener("input",renderCompanies);
+["coCat","coSrc","coMine"].forEach(id=>$("#"+id).addEventListener("change",renderCompanies));
+$("#coClear").onclick=()=>{$("#coFilter").value="";$("#coCat").value="";$("#coSrc").value="";$("#coMine").checked=false;renderCompanies()};$("#fCompany").addEventListener("change",renderProducts);
+route();init();
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
