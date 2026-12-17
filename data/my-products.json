@@ -1,5 +1,5 @@
 {
-  "note": "Your own products and corrections. Each entry needs at least brand and model (or a barcode). Entries here win over Open Icecat. Parts use built-in names (ptMotor, ptCompressor, ptBattery...) or plain text. Delete the two examples when you add real ones.",
+  "note": "Your own products and corrections. Each entry needs at least brand and model (or a barcode). Entries here win over Open Icecat. Parts use built-in names (ptMotor, ptCompressor, ptBattery...) or plain text. Delete the two examples when you add real ones. Optional: nameHe and warrantyTextHe for Hebrew (shown to users who use FixPass in Hebrew).",
   "products": [
     {
       "brand": "Volkswagen",
@@ -8,14 +8,33 @@
       "category": "Car",
       "barcodes": [],
       "parts": [
-        { "part": "ptCarWhole", "months": 36 },
-        { "part": "ptPowertrain", "months": 60 },
-        { "part": "ptRust", "months": 144 },
-        { "part": "ptPaint", "months": 36 }
+        {
+          "part": "ptCarWhole",
+          "months": 36
+        },
+        {
+          "part": "ptPowertrain",
+          "months": 60
+        },
+        {
+          "part": "ptRust",
+          "months": 144
+        },
+        {
+          "part": "ptPaint",
+          "months": 36
+        }
       ],
-      "manuals": [ { "label": "User manual", "url": "https://www.volkswagen.com" } ],
+      "manuals": [
+        {
+          "label": "User manual",
+          "url": "https://www.volkswagen.com"
+        }
+      ],
       "warrantyText": "Example entry – check the importer's warranty in your country.",
-      "verified": false
+      "verified": false,
+      "nameHe": "פולקסווגן גולף 8 1.5 eTSI",
+      "warrantyTextHe": "רשומה לדוגמה – בדקו את האחריות של היבואן בארץ."
     },
     {
       "brand": "Bosch",
@@ -24,11 +43,18 @@
       "category": "Washing machine",
       "barcodes": [],
       "parts": [
-        { "part": "ptWhole", "months": 24 },
-        { "part": "ptMotor", "months": 120 }
+        {
+          "part": "ptWhole",
+          "months": 24
+        },
+        {
+          "part": "ptMotor",
+          "months": 120
+        }
       ],
       "manuals": [],
-      "verified": false
+      "verified": false,
+      "nameHe": "מכונת כביסה בוש Serie 6, 9 ק״ג"
     }
   ]
 }

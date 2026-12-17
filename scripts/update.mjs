@@ -2,7 +2,7 @@
 // Runs every night on GitHub Actions (see .github/workflows/nightly.yml), or by hand with `npm run update`.
 //
 // 1. Reads the brand list (docs/catalog.json).
-// 2. If Icecat login details are set (secrets ICECAT_USER / ICECAT_PASS), downloads yesterday's new and
+// 2. If Icecat login details are set (English and Hebrew product names) (secrets ICECAT_USER / ICECAT_PASS), downloads yesterday's new and
 //    updated products from Open Icecat for those brands, in the product types FixPass knows.
 // 3. Adds your own products and corrections from data/my-products.json (these always win).
 // 4. Publishes the result as small files the app looks up:
@@ -217,6 +217,12 @@ async function runIcecat() {
         .slice(0, 4)
         .map(m => ({ label: /manual|guide/i.test(m.Type) ? 'User manual' : /warranty/i.test(m.Type) ? 'Warranty terms' : 'Other', url: m.URL }));
       const wText = (g.Description && g.Description.WarrantyInfo) || '';
+      // Hebrew name and warranty text, when Icecat has them
+      const he = await getJson(url.replace('lang=EN', 'lang=HE'), `json/${c.id}.he.json`);
+      const gh = he && he.data && he.data.GeneralInfo;
+      const hasHe = v => /[\u0590-\u05FF]/.test(String(v || ''));
+      const nameHe = gh && hasHe(gh.Title || gh.ProductName) ? (gh.Title || gh.ProductName) : '';
+      const wTextHe = gh && gh.Description && hasHe(gh.Description.WarrantyInfo) ? gh.Description.WarrantyInfo : '';
       put({
         id: 'ic_' + c.id, source: 'icecat', icecatId: c.id,
         brand: c.brand, brandId: slug(c.brand),
@@ -225,6 +231,8 @@ async function runIcecat() {
         category, barcodes, parts: null, manuals,
         warrantyText: String(wText).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300),
         warrantyMonths: warrantyMonths(wText),
+        nameHe: String(nameHe).slice(0, 200),
+        warrantyTextHe: String(wTextHe).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300),
         image: (j.data.Image && (j.data.Image.Pic500x500 || j.data.Image.LowPic)) || '',
         verified: false
       });
@@ -250,11 +258,11 @@ function runMine() {
     const rec = {
       id: 'my_' + slug(brand) + '_' + modelKey(model), source: 'mine',
       brand, brandId: slug(brand), model, modelKey: modelKey(model),
-      name: p.name || `${brand} ${model}`, category: p.category || null,
+      name: p.name || `${brand} ${model}`, nameHe: p.nameHe || '', category: p.category || null,
       barcodes: (p.barcodes || []).map(cleanGtin).filter(gtinOk),
       parts: Array.isArray(p.parts) && p.parts.length ? p.parts.filter(x => x && x.part && x.months >= 0).map(x => ({ part: String(x.part), months: +x.months })) : null,
       manuals: (p.manuals || []).filter(m => m && /^https:\/\//i.test(m.url || '')).map(m => ({ label: m.label || 'User manual', url: m.url })),
-      warrantyText: p.warrantyText || '', warrantyMonths: p.warrantyMonths || null,
+      warrantyText: p.warrantyText || '', warrantyTextHe: p.warrantyTextHe || '', warrantyMonths: p.warrantyMonths || null,
       verified: p.verified !== false
     };
     put(rec); keys.push([rec.brandId, rec.modelKey]); stats.mine++;
